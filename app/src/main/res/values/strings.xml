@@ -423,6 +423,11 @@
     <string name="susfs_log_toggle_summary">记录 SUSFS 运行日志便于排查</string>
     <string name="susfs_hide_mnt_nonroot">对非 Root 挂载隐藏</string>
     <string name="susfs_hide_mnt_nonroot_summary">向非 su 进程隐藏 SUSFS 挂载点</string>
+    <string name="susfs_autoload">开机自动挂载</string>
+    <string name="susfs_autoload_summary">开机后自动加载内核模块并下发路径隐藏规则（纯内存态，不写分区；仅解锁模式可用）</string>
+    <string name="susfs_autoload_on">已开启开机自动挂载，下次开机将自动下发 %1$d 条路径</string>
+    <string name="susfs_autoload_off">已关闭开机自动挂载</string>
+    <string name="susfs_autoload_fail">保存开机脚本失败：%1$s</string>
 
     <string name="susfs_paths_section">路径隐藏</string>
     <string name="susfs_preset_paths">预设敏感路径</string>
