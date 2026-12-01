@@ -337,7 +337,7 @@
     <string name="susfs_status_probe_failed">检测失败</string>
     <string name="susfs_probe_version_hint">请下拉刷新或重新授权 Root</string>
     <string name="susfs_probe_failed_title">⚠ Root 环境探测未完成</string>
-    <string name="susfs_probe_failed">已检测到 Root，但探测脚本未能返回结果，工作模式与 SUSFS 状态无法判定。请确认已在 KernelSU / SukiSU / Magisk 的超级用户列表中允许「隐藏应用列表-OSS」，且未勾选「隐藏 SU / 限制命令」类选项，然后点「加载并启用」重试。诊断：%1$s</string>
+    <string name="susfs_probe_failed">已检测到 Root，但探测脚本未能返回结果，工作模式与 SUSFS 状态无法判定。请确认已在 KernelSU / SukiSU / Magisk 的超级用户列表中允许「隐藏应用列表-OSS」，且未勾选「隐藏 SU / 限制命令」类选项，然后打开「启用 SUSFS 功能」开关重试。诊断：%1$s</string>
     <string name="susfs_probe_partial_title">⚠ 部分信息未采集完整</string>
     <string name="susfs_probe_partial">Root 环境探测被中断，工作模式、模块数等字段可能仍显示旧值或「—」。下方已显示本次成功采集到的字段。可下拉刷新重试；若反复出现，请确认 Root 管理器未限制本应用的 shell 命令。诊断：%1$s</string>
     <string name="susfs_info_probe_diag">探测诊断</string>
@@ -345,6 +345,14 @@
     <string name="susfs_root_framework">Root框架</string>
     <string name="susfs_load_enable">加载并启用</string>
     <string name="susfs_load_enable_summary">写入配置并通过 ksu_susfs 即时下发到内核（不触碰任何分区）</string>
+    <!-- SUSFS 功能总开关：打开即启用整套功能，关闭即停用并清除已生效规则 -->
+    <string name="susfs_master_switch">启用 SUSFS 功能</string>
+    <string name="susfs_master_switch_summary">打开=加载内核模块并下发全部隐藏路径、开机自动挂载；关闭=停用并清除已生效规则（不改写任何分区）</string>
+    <string name="susfs_master_turning_on">正在启用 SUSFS…</string>
+    <string name="susfs_master_on">SUSFS 功能已启用（共 %1$d 条路径）</string>
+    <string name="susfs_master_off">SUSFS 功能已停用</string>
+    <string name="susfs_master_off_noroot">未检测到 Root，无法停用 SUSFS 规则</string>
+    <string name="susfs_master_off_fail">停用失败：%1$s</string>
 
     <!-- 越狱模式：SUSFS 路径隐藏功能不在该模式下显示（仅解锁模式 / LKM / GKI 可用） -->
     <string name="susfs_jb_feature_hidden_title">⚠ 越狱模式：SUSFS 路径隐藏不可用</string>
@@ -360,6 +368,8 @@
     <string name="susfs_module_status_found">%1$s</string>
     <string name="susfs_module_status_none">未检测到内置 .ko：请在 KernelSU / Magisk 中刷入本发行版的模块 ZIP（不是只覆盖安装 manager.apk），刷完重启一次再进本页；ko 位于 /data/adb/modules/apkesu_zygisk/susfs_ko/</string>
     <string name="susfs_module_load">加载内核模块</string>
+    <string name="susfs_module_switch_summary">打开总开关后自动加载；也可单独关闭以卸载/不加载内核模块</string>
+    <string name="susfs_module_unloaded">已卸载内核模块并停止加载</string>
     <string name="susfs_module_summary">发行版已内置 susfs4ksu-lkm 全套 KMI 的 .ko（8 个：android12-5.10 ~ android17-6.18）。点击上方状态行可手动指定 ko；默认按当前内核 KMI 自动挑选，用 ksud insmod / insmod 动态注入内核，不刷分区、不触碰 boot/system/vendor/vbmeta，保持现有 GKI 配置与 KernelSU KO 不变</string>
     <string name="susfs_module_note">来源：github.com/inforcqb/susfs4ksu-lkm v2.3.0（GPL-2.0）。仅 arm64 / GKI 内核；.ko 需与当前内核 KMI 精确匹配，否则内核会拒绝加载（不会强行加载）。点状态行可切换为手动指定其它 KMI 的 ko</string>
     <string name="susfs_module_loaded">已加载 SUSFS 内核模块：%1$s，内核现已支持 SUSFS</string>
@@ -452,5 +462,5 @@
     <string name="susfs_apply_no_kernel">已保存 %1$d 条配置到 /data/adb/，但 0 条生效：当前内核未带 SUSFS 补丁。请在解锁模式下刷入带 SUSFS 补丁的内核后再使用</string>
     <string name="susfs_apply_partial">已下发 %1$d / %2$d 条路径，部分未生效（内核可能未编译对应特性）</string>
     <string name="susfs_apply_version_mismatch">已保存 %1$d 条配置到 /data/adb/，但 0 条生效：内核 SUSFS 版本与 ksu_susfs 工具不匹配（工具要求 v1.5.3+，内核更早）。请升级内核 SUSFS 补丁到 v1.5.3+，或改用与内核匹配的旧版 ksu_susfs。错误：%2$s</string>
-    <string name="susfs_hint">路径隐藏要生效需两半：① 内核带 SUSFS 补丁（builtin 或 susfs_guard_lkm 模块）；② 安装 susfs4ksu 用户态模块提供 ksu_susfs 工具。本功能仅「解锁模式」（正常 LKM / GKI）可用，越狱模式下不显示。点击「加载并启用」会写入 /data/adb/susfs4ksu/（config.sh / sus_path.txt）持久化，并调用 ksu_susfs add_sus_path 即时下发生效；手动下发的内核规则重启会失效，靠上述配置文件在开机时恢复。全程只写数据区 + 内核内存态 supercall，不改写 boot、system、vendor、vbmeta 等任何分区，不会触发格机。若上方显示「内核未带 SUSFS 补丁」，则本功能在该设备上无法生效——Magisk 与未打补丁的内核不支持 SUSFS，这取决于内核本身是否带补丁。</string>
+    <string name="susfs_hint">路径隐藏要生效需两半：① 内核带 SUSFS 补丁（builtin 或 susfs_guard_lkm 模块）；② 安装 susfs4ksu 用户态模块提供 ksu_susfs 工具。本功能仅「解锁模式」（正常 LKM / GKI）可用，越狱模式下不显示。打开「启用 SUSFS 功能」总开关会加载内核模块、写入 /data/adb/susfs4ksu/（config.sh / sus_path.txt）持久化、调用 ksu_susfs add_sus_path 即时下发生效并开启开机自动挂载；关闭总开关则停用并清除已生效规则；手动下发的内核规则重启会失效，靠上述配置文件在开机时恢复。全程只写数据区 + 内核内存态 supercall，不改写 boot、system、vendor、vbmeta 等任何分区，不会触发格机。若上方显示「内核未带 SUSFS 补丁」，则本功能在该设备上无法生效——Magisk 与未打补丁的内核不支持 SUSFS，这取决于内核本身是否带补丁。</string>
 </resources>
