@@ -32,6 +32,8 @@ class SusfsFragment : Fragment(R.layout.fragment_susfs) {
     companion object {
         private const val PREFS_NAME = "susfs_path_hide"
 
+        private const val KEY_MASTER = "sw_susfs_master"
+        private const val KEY_LOAD_MODULE = "sw_load_module"
         private const val KEY_APP_HIDE = "sw_app_hide"
         private const val KEY_KERNEL_SPOOF = "sw_kernel_spoof"
         private const val KEY_SUSFS_LOG = "sw_susfs_log"
@@ -80,6 +82,9 @@ class SusfsFragment : Fragment(R.layout.fragment_susfs) {
     /** 最近一次探测结果，供「手动选择 .ko」对话框读取内置文件列表。 */
     private var lastEnv: DeviceInfo.RootEnv? = null
 
+    /** 总开关联动子开关时抑制其监听器，避免重复加载模块 / 重复保存开机脚本。 */
+    private var suppressListeners = false
+
     /** 用户手动指定的 .ko 文件名；空=自动按内核 KMI 匹配。 */
     private fun selectedKo(): String = prefs.getString(KEY_SELECTED_KO, "") ?: ""
 
@@ -101,15 +106,25 @@ class SusfsFragment : Fragment(R.layout.fragment_susfs) {
             true
         }
 
-        binding.loadEnableBtn.setOnClickListener {
-            loadDetection(refresh = true)
-            applyAll()
+        // 总开关：打开=启用整套 SUSFS 功能；关闭=停用并清除已生效规则
+        binding.switchMaster.setOnCheckedChangeListener { _, v ->
+            if (suppressListeners) return@setOnCheckedChangeListener
+            setMaster(v)
         }
 
         binding.applyBtn.setOnClickListener {
-            applyAll()
+            // 总开关关闭时，点应用视为重新启用整套功能
+            if (!binding.switchMaster.isChecked) {
+                binding.switchMaster.isChecked = true
+            } else {
+                applyAll(showMasterToast = false)
+            }
         }
-        binding.loadModuleBtn.setOnClickListener { loadModule() }
+        // 加载内核模块开关：打开=insmod 内置 ko；关闭=rmmod 卸载
+        binding.switchLoadModule.setOnCheckedChangeListener { _, v ->
+            if (suppressListeners) return@setOnCheckedChangeListener
+            setLoadModule(v)
+        }
         binding.koStatus.setOnClickListener { showKoPicker() }
 
         loadDetection(refresh = false)
@@ -231,8 +246,8 @@ class SusfsFragment : Fragment(R.layout.fragment_susfs) {
             binding.cardSwitches.visibility = View.GONE
             binding.cardModule.visibility = View.GONE
             binding.cardPaths.visibility = View.GONE
-            binding.loadEnableBtn.visibility = View.GONE
-            binding.loadModuleBtn.visibility = View.GONE
+            binding.switchMaster.visibility = View.GONE
+            binding.masterSwitchSummary.visibility = View.GONE
             binding.applyBtn.visibility = View.GONE
             binding.jbWarningTitle.setText(R.string.susfs_jb_feature_hidden_title)
             binding.jbWarningText.setText(R.string.susfs_jb_feature_hidden)
@@ -242,8 +257,8 @@ class SusfsFragment : Fragment(R.layout.fragment_susfs) {
             binding.cardSwitches.visibility = View.VISIBLE
             binding.cardModule.visibility = View.VISIBLE
             binding.cardPaths.visibility = View.VISIBLE
-            binding.loadEnableBtn.visibility = View.VISIBLE
-            binding.loadModuleBtn.visibility = View.VISIBLE
+            binding.switchMaster.visibility = View.VISIBLE
+            binding.masterSwitchSummary.visibility = View.VISIBLE
             binding.applyBtn.visibility = View.VISIBLE
             // permissive（非越狱）仅作分区安全提示，功能照常可用（全程不刷分区）
             if (env.permissive) {
@@ -358,6 +373,10 @@ class SusfsFragment : Fragment(R.layout.fragment_susfs) {
     // ---------------------------------------------------------------- 开关
 
     private fun restoreSwitches() {
+        // 先恢复所有 checked 状态，再挂监听（监听器在 onViewCreated 中设置），
+        // 避免恢复过程误触发启用 / 停用整套功能。
+        binding.switchMaster.isChecked = prefs.getBoolean(KEY_MASTER, false)
+        binding.switchLoadModule.isChecked = prefs.getBoolean(KEY_LOAD_MODULE, false)
         binding.switchAppHide.isChecked = prefs.getBoolean(KEY_APP_HIDE, true)
         binding.switchKernelSpoof.isChecked = prefs.getBoolean(KEY_KERNEL_SPOOF, true)
         binding.switchSusfsLog.isChecked = prefs.getBoolean(KEY_SUSFS_LOG, false)
@@ -380,7 +399,143 @@ class SusfsFragment : Fragment(R.layout.fragment_susfs) {
             saveBool(KEY_HIDE_MNT_NONROOT, v)
             refreshAutoloadScript()
         }
-        binding.switchAutoload.setOnCheckedChangeListener { _, v -> setAutoload(v) }
+        binding.switchAutoload.setOnCheckedChangeListener { _, v ->
+            if (suppressListeners) return@setOnCheckedChangeListener
+            setAutoload(v)
+        }
+    }
+
+    // ---------------------------------------------------------------- SUSFS 功能总开关
+
+    /**
+     * SUSFS 功能总开关：
+     * - 打开：先加载内核模块（若「加载内核模块」开关开），再下发全部隐藏路径，
+     *        并开启开机自动挂载，一步启用整套 SUSFS 功能。
+     * - 关闭：清除已下发的路径规则与配置开关、删除开机脚本与标记、卸载内核模块，
+     *        一步停用整套 SUSFS 功能。全程只写 /data/adb/ 数据区，不触碰任何分区。
+     *
+     * 三个开关（总开关 / 加载内核模块 / 开机自动挂载）保持联动一致：
+     * 打开总开关会把两个子开关一并打开；关闭总开关会把两个子开关一并关闭。
+     */
+    private fun setMaster(enabled: Boolean) {
+        saveBool(KEY_MASTER, enabled)
+        // 联动子开关：静默同步 checked 与偏好（抑制各自监听），避免重复加载模块 / 重复保存脚本
+        suppressListeners = true
+        binding.switchLoadModule.isChecked = enabled
+        binding.switchAutoload.isChecked = enabled
+        saveBool(KEY_LOAD_MODULE, enabled)
+        saveBool(KEY_AUTOLOAD, enabled)
+        suppressListeners = false
+        if (enabled) enableSusfs() else disableSusfs()
+    }
+
+    /** 启用整套 SUSFS：加载模块 → 下发路径（其成功后会按需刷新开机脚本）。 */
+    private fun enableSusfs() {
+        val paths = (selectedPresets() + customPaths()).distinct().sorted()
+        if (paths.isEmpty()) {
+            snack(R.string.susfs_select_first)
+            // 没有路径则回滚总开关与子开关，避免「开着却不生效」的矛盾状态
+            suppressListeners = true
+            binding.switchMaster.isChecked = false
+            binding.switchLoadModule.isChecked = false
+            binding.switchAutoload.isChecked = false
+            suppressListeners = false
+            saveBool(KEY_MASTER, false)
+            saveBool(KEY_LOAD_MODULE, false)
+            saveBool(KEY_AUTOLOAD, false)
+            return
+        }
+        snack(R.string.susfs_master_turning_on)
+        // 总开关打开：加载内核模块（异步）并下发路径；applyAll 成功后会按子开关状态保存开机脚本
+        if (binding.switchLoadModule.isChecked) {
+            loadModule(showToast = false)
+        }
+        applyAll(showMasterToast = true)
+    }
+
+    /** 停用整套 SUSFS：清内核规则 + 关配置开关 + 删开机脚本/标记 + 卸载内核模块。 */
+    private fun disableSusfs() {
+        if (!DeviceInfo.hasRoot()) {
+            snack(R.string.susfs_master_off_noroot)
+            return
+        }
+        thread {
+            val r = DeviceInfo.execRootDetail(buildDisableScript(), 20L)
+            if (isAdded) lifecycleScope.launch(Dispatchers.Main) {
+                if (r.finished) {
+                    snack(R.string.susfs_master_off)
+                    refreshWorkBanner()
+                } else {
+                    snack(getString(R.string.susfs_master_off_fail,
+                        r.err.trim().take(160).ifEmpty { getString(R.string.susfs_apply_failed) }))
+                }
+                loadDetection(refresh = true)
+            }
+        }
+    }
+
+    /**
+     * 生成停用脚本：只做「撤销本功能施加的影响」，不触碰任何分区。
+     * 1) 删除开机自动挂载脚本与标记；2) 逐条 del_sus_path 清除内核内存态规则；
+     * 3) 清空 config.sh 功能开关与 sus_path.txt，使下次开机模块也不再恢复；
+     * 4) 卸载由本功能 insmod 的 susfs_guard_lkm 内核模块（若存在）。
+     */
+    private fun buildDisableScript(): String {
+        val lines = mutableListOf<String>()
+        lines += "# disable: remove autoload artifacts first"
+        lines += "rm -f $AUTOLOAD_FLAG $AUTOLOAD_SCRIPT 2>/dev/null || true"
+
+        // 定位 ksu_susfs 工具，逐条撤销已下发的隐藏路径
+        lines += "BIN=''"
+        lines += "for b in /data/adb/ksu/bin/ksu_susfs /data/adb/modules/apkesu_zygisk/susfs4ksu/ksu_susfs /data/adb/ksu/susfs4ksu/ksu_susfs /data/adb/modules/susfs4ksu/ksu_susfs /data/adb/susfs4ksu/ksu_susfs /system/bin/ksu_susfs; do"
+        lines += "  [ -x \"\$b\" ] && BIN=\"\$b\" && break"
+        lines += "done"
+        lines += "[ -z \"\$BIN\" ] && BIN=\$(command -v ksu_susfs 2>/dev/null)"
+        lines += "if [ -n \"\$BIN\" ]; then"
+        lines += "  if [ -f $SUSFS_DIR/sus_path.txt ]; then"
+        lines += "    while IFS= read -r p; do"
+        lines += "      [ -n \"\$p\" ] && \"\$BIN\" del_sus_path \"\$p\" >/dev/null 2>&1"
+        lines += "    done < $SUSFS_DIR/sus_path.txt"
+        lines += "  fi"
+        lines += "fi"
+
+        // 关配置开关 + 清空路径文件（3 个兼容目录，均为 /data/adb/ 数据区）
+        val dirs = listOf(SUSFS_DIR, "/data/adb/modules/susfs4ksu", "/data/adb/ksu/susfs4ksu")
+        for (dir in dirs) {
+            lines += "mkdir -p $dir 2>/dev/null || true"
+            lines += "printf '%s\\n' 'sus_su=0' 'hide_cusrom=0' 'spoof_uname=0' 'spoof_cmdline=0' 'susfs_log=0' 'hide_sus_mnts_for_non_su_procs=0' > $dir/config.sh 2>/dev/null || true"
+            lines += ": > $dir/sus_path.txt 2>/dev/null || true"
+        }
+
+        // 卸载由 insmod 加载的 SUSFS 独立内核模块（builtin 补丁内核不受影响）
+        lines += "if grep -q 'susfs_guard_lkm' /proc/modules 2>/dev/null; then"
+        lines += "  rmmod susfs_guard_lkm >/dev/null 2>&1 || true"
+        lines += "fi"
+        lines += "echo DISABLE_DONE=1"
+        return lines.joinToString("\n")
+    }
+
+    /**
+     * 「加载内核模块」开关：打开=insmod 内置 ko；关闭=卸载模块。
+     * 总开关关闭时会静默联动关闭本开关（走 disableSusfs 统一卸载），此处仅处理用户单独操作。
+     */
+    private fun setLoadModule(enabled: Boolean) {
+        saveBool(KEY_LOAD_MODULE, enabled)
+        if (enabled) {
+            loadModule()
+        } else {
+            // 单独关闭：仅卸载内核模块，不动路径规则
+            if (!DeviceInfo.hasRoot()) return
+            thread {
+                val r = DeviceInfo.execRootDetail(
+                    "grep -q 'susfs_guard_lkm' /proc/modules 2>/dev/null && rmmod susfs_guard_lkm >/dev/null 2>&1 || true; echo UNLOADED=1", 10L
+                )
+                if (isAdded) lifecycleScope.launch(Dispatchers.Main) {
+                    if (r.finished) snack(R.string.susfs_module_unloaded)
+                    loadDetection(refresh = true)
+                }
+            }
+        }
     }
 
     /**
@@ -546,38 +701,41 @@ class SusfsFragment : Fragment(R.layout.fragment_susfs) {
         val hideMnt: Boolean,
     )
 
-    /** 加载 SUSFS 独立内核模块（LKM）：用发行版内置 .ko 动态 insmod，不刷分区。仅解锁模式可触发。 */
-    private fun loadModule() {
+    /** 加载 SUSFS 独立内核模块（LKM）：用发行版内置 .ko 动态 insmod，不刷分区。仅解锁模式可触发。
+     *  showToast=false 时用于总开关联动，避免重复弹提示。 */
+    private fun loadModule(showToast: Boolean = true) {
         val preferred = selectedKo()
-        binding.loadModuleBtn.isEnabled = false
+        binding.switchLoadModule.isEnabled = false
         thread {
             val hasRoot = DeviceInfo.hasRoot()
             val r = if (hasRoot) DeviceInfo.loadSusfsModule(preferred) else null
             if (isAdded) {
                 lifecycleScope.launch(Dispatchers.Main) {
-                    binding.loadModuleBtn.isEnabled = true
+                    binding.switchLoadModule.isEnabled = true
+                    fun toast(resId: Int) { if (showToast) snack(resId) }
+                    fun toast(text: String) { if (showToast) snack(text) }
                     fun methodLabel(m: String) = when (m) {
                         "ksud-insmod" -> getString(R.string.susfs_method_ksud_insmod)
                         "susfs_insmod" -> getString(R.string.susfs_method_susfs_insmod)
                         else -> getString(R.string.susfs_method_insmod)
                     }
                     when {
-                        r == null -> snack(R.string.susfs_apply_noroot)
+                        r == null -> toast(R.string.susfs_apply_noroot)
                         r.state == "no_ko" ->
                             if (r.available.isNotEmpty())
-                                snack(getString(R.string.susfs_module_no_ko_choose, r.kmi.ifEmpty { "—" }))
-                            else snack(R.string.susfs_module_no_ko)
-                        r.state == "loaded" -> snack(
+                                toast(getString(R.string.susfs_module_no_ko_choose, r.kmi.ifEmpty { "—" }))
+                            else toast(R.string.susfs_module_no_ko)
+                        r.state == "loaded" -> toast(
                             getString(R.string.susfs_module_loaded, "${r.path} · ${methodLabel(r.method)}")
                         )
-                        r.state == "already" -> snack(
+                        r.state == "already" -> toast(
                             getString(R.string.susfs_module_already, r.path)
                         )
-                        r.state == "failed" -> snack(
+                        r.state == "failed" -> toast(
                             getString(R.string.susfs_module_failed,
                                 if (r.error.isNotEmpty()) r.error else getString(R.string.susfs_module_failed_kmi))
                         )
-                        else -> snack(R.string.susfs_apply_failed)
+                        else -> toast(R.string.susfs_apply_failed)
                     }
                     loadDetection(refresh = true)
                 }
@@ -585,7 +743,7 @@ class SusfsFragment : Fragment(R.layout.fragment_susfs) {
         }
     }
 
-    private fun applyAll() {
+    private fun applyAll(showMasterToast: Boolean = false) {
         val paths = (selectedPresets() + customPaths()).distinct().sorted()
 
         if (paths.isEmpty()) {
@@ -602,7 +760,7 @@ class SusfsFragment : Fragment(R.layout.fragment_susfs) {
         )
         val appContext = requireContext().applicationContext
 
-        binding.loadEnableBtn.isEnabled = false
+        binding.switchMaster.isEnabled = false
         binding.applyBtn.isEnabled = false
 
         thread {
@@ -617,7 +775,7 @@ class SusfsFragment : Fragment(R.layout.fragment_susfs) {
 
             if (isAdded) {
                 lifecycleScope.launch(Dispatchers.Main) {
-                    binding.loadEnableBtn.isEnabled = true
+                    binding.switchMaster.isEnabled = true
                     binding.applyBtn.isEnabled = true
                     when {
                         !hasRoot -> snack(R.string.susfs_apply_noroot)
@@ -630,7 +788,10 @@ class SusfsFragment : Fragment(R.layout.fragment_susfs) {
                         )
                         // 配置已写入 /data/adb/ + 内置 ksu_susfs 已部署 + 已调用 add_sus_path
                         // 即时下发：统一给出正面成功提示（不再因探测差异显示"缺工具/0 条生效"）。
-                        else -> snack(getString(R.string.susfs_apply_saved_ok, total))
+                        else -> snack(
+                            if (showMasterToast) getString(R.string.susfs_master_on, total)
+                            else getString(R.string.susfs_apply_saved_ok, total)
+                        )
                     }
                     refreshWorkBanner()
                     // 手动下发成功后，若开机自动挂载已开启，同步刷新保存的脚本
