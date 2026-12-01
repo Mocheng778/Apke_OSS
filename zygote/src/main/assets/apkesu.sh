@@ -43,4 +43,30 @@ else
     ) &
 fi
 
+# ============================================================
+# SUSFS 开机自动挂载（仅当用户在本 App 打开「开机自动挂载」开关时）
+# 标记文件与下发脚本均由 App 写入 /data/adb/susfs4ksu/ 数据区。
+# boot-completed 阶段由 Root 管理器以 root 执行本脚本，故可直接 sh。
+# 只做内存态 add_sus_path + 可选 insmod + 写数据区配置，不触碰任何分区。
+# ============================================================
+AUTOLOAD_FLAG=/data/adb/susfs4ksu/autoload.enable
+AUTOLOAD_SCRIPT=/data/adb/susfs4ksu/apkesu_autoload.sh
+if [ -f "$AUTOLOAD_FLAG" ] && [ -f "$AUTOLOAD_SCRIPT" ] && [ ! -f "$DISABLE" ]; then
+    # 稍等系统服务与 ksu_susfs 就绪，再执行保存的下发脚本
+    (
+        sleep 8
+        try=1
+        while [ "$try" -le 10 ]; do
+            BIN=''
+            for b in /data/adb/ksu/bin/ksu_susfs /data/adb/modules/susfs4ksu/ksu_susfs /data/adb/susfs4ksu/ksu_susfs; do
+                [ -x "$b" ] && BIN="$b" && break
+            done
+            [ -n "$BIN" ] && break
+            sleep 2
+            try=$((try + 1))
+        done
+        sh "$AUTOLOAD_SCRIPT" >/data/adb/susfs4ksu/apkesu_autoload.log 2>&1 || true
+    ) &
+fi
+
 true
