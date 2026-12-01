@@ -36,9 +36,14 @@ class SusfsFragment : Fragment(R.layout.fragment_susfs) {
         private const val KEY_KERNEL_SPOOF = "sw_kernel_spoof"
         private const val KEY_SUSFS_LOG = "sw_susfs_log"
         private const val KEY_HIDE_MNT_NONROOT = "sw_hide_mnt_nonroot"
+        private const val KEY_AUTOLOAD = "sw_autoload"
         private const val KEY_PRESET_PATHS = "preset_paths"
         private const val KEY_CUSTOM_PATHS = "custom_paths"
         private const val KEY_SELECTED_KO = "selected_ko"
+
+        /** 开机自动挂载：保存的下发脚本与启用标记（均在 /data/adb/ 数据区）。 */
+        private const val AUTOLOAD_SCRIPT = "/data/adb/susfs4ksu/apkesu_autoload.sh"
+        private const val AUTOLOAD_FLAG = "/data/adb/susfs4ksu/autoload.enable"
 
         val PRESET_PATHS = listOf(
             "/data/adb/ksu",
@@ -357,11 +362,96 @@ class SusfsFragment : Fragment(R.layout.fragment_susfs) {
         binding.switchKernelSpoof.isChecked = prefs.getBoolean(KEY_KERNEL_SPOOF, true)
         binding.switchSusfsLog.isChecked = prefs.getBoolean(KEY_SUSFS_LOG, false)
         binding.switchHideMntNonroot.isChecked = prefs.getBoolean(KEY_HIDE_MNT_NONROOT, true)
+        binding.switchAutoload.isChecked = prefs.getBoolean(KEY_AUTOLOAD, false)
 
-        binding.switchAppHide.setOnCheckedChangeListener { _, v -> saveBool(KEY_APP_HIDE, v) }
-        binding.switchKernelSpoof.setOnCheckedChangeListener { _, v -> saveBool(KEY_KERNEL_SPOOF, v) }
-        binding.switchSusfsLog.setOnCheckedChangeListener { _, v -> saveBool(KEY_SUSFS_LOG, v) }
-        binding.switchHideMntNonroot.setOnCheckedChangeListener { _, v -> saveBool(KEY_HIDE_MNT_NONROOT, v) }
+        binding.switchAppHide.setOnCheckedChangeListener { _, v ->
+            saveBool(KEY_APP_HIDE, v)
+            refreshAutoloadScript()
+        }
+        binding.switchKernelSpoof.setOnCheckedChangeListener { _, v ->
+            saveBool(KEY_KERNEL_SPOOF, v)
+            refreshAutoloadScript()
+        }
+        binding.switchSusfsLog.setOnCheckedChangeListener { _, v ->
+            saveBool(KEY_SUSFS_LOG, v)
+            refreshAutoloadScript()
+        }
+        binding.switchHideMntNonroot.setOnCheckedChangeListener { _, v ->
+            saveBool(KEY_HIDE_MNT_NONROOT, v)
+            refreshAutoloadScript()
+        }
+        binding.switchAutoload.setOnCheckedChangeListener { _, v -> setAutoload(v) }
+    }
+
+    /**
+     * 开机自动挂载开关：开启时把当前完整下发脚本保存到 /data/adb/susfs4ksu/apkesu_autoload.sh
+     * 并创建启用标记，由模块的 boot-completed 脚本(apkesu.sh)开机执行；关闭时删除标记与脚本。
+     * 全程只写 /data/adb/ 数据区，不触碰任何分区。
+     */
+    private fun setAutoload(enabled: Boolean) {
+        saveBool(KEY_AUTOLOAD, enabled)
+        if (!enabled) {
+            // 关闭：删标记与脚本，开机不再执行
+            thread {
+                if (DeviceInfo.hasRoot()) {
+                    DeviceInfo.execRootDetail(
+                        "rm -f $AUTOLOAD_FLAG $AUTOLOAD_SCRIPT 2>/dev/null; echo AUTOLOAD_OFF=1", 10L
+                    )
+                }
+            }
+            snack(getString(R.string.susfs_autoload_off))
+            return
+        }
+        // 开启：保存脚本 + 标记
+        saveAutoloadScript()
+    }
+
+    /** 若「开机自动挂载」已开启，则按当前开关/路径重新生成并保存下发脚本。 */
+    private fun refreshAutoloadScript() {
+        if (prefs.getBoolean(KEY_AUTOLOAD, false)) saveAutoloadScript()
+    }
+
+    /** 把当前配置对应的完整下发脚本写入开机脚本路径并创建启用标记。 */
+    private fun saveAutoloadScript() {
+        val paths = (selectedPresets() + customPaths()).distinct().sorted()
+        if (paths.isEmpty()) {
+            snack(R.string.susfs_select_first)
+            return
+        }
+        val state = SwitchState(
+            appHide = binding.switchAppHide.isChecked,
+            kernelSpoof = binding.switchKernelSpoof.isChecked,
+            susfsLog = binding.switchSusfsLog.isChecked,
+            hideMnt = binding.switchHideMntNonroot.isChecked,
+        )
+        // 用文件式执行通道(root cat 落盘)，把脚本内容原样写入开机脚本；heredoc 分隔符确保不展开。
+        val body = buildScript(state, paths)
+        val install = buildString {
+            append("mkdir -p ").append(SUSFS_DIR).append(" 2>/dev/null || true\n")
+            append("cat > ").append(AUTOLOAD_SCRIPT).append(" <<'APKESU_AUTOLOAD_EOF'\n")
+            append("#!/system/bin/sh\n")
+            append("# ApkeSU SUSFS 开机自动挂载脚本（由 App 生成，勿手改）\n")
+            append(body).append("\n")
+            append("APKESU_AUTOLOAD_EOF\n")
+            append("chmod 755 ").append(AUTOLOAD_SCRIPT).append(" 2>/dev/null || true\n")
+            append("echo 1 > ").append(AUTOLOAD_FLAG).append(" 2>/dev/null || true\n")
+            append("echo AUTOLOAD_SAVED=1\n")
+        }
+        thread {
+            if (!DeviceInfo.hasRoot()) {
+                if (isAdded) lifecycleScope.launch(Dispatchers.Main) { snack(R.string.susfs_apply_noroot) }
+                return@thread
+            }
+            val r = DeviceInfo.execRootDetail(install, 15L)
+            if (isAdded) lifecycleScope.launch(Dispatchers.Main) {
+                if (r.finished && r.out.contains("AUTOLOAD_SAVED=1")) {
+                    snack(getString(R.string.susfs_autoload_on, paths.size))
+                } else {
+                    snack(getString(R.string.susfs_autoload_fail,
+                        r.err.trim().take(160).ifEmpty { getString(R.string.susfs_apply_failed) }))
+                }
+            }
+        }
     }
 
     private fun saveBool(key: String, value: Boolean) {
@@ -390,6 +480,7 @@ class SusfsFragment : Fragment(R.layout.fragment_susfs) {
                     if (checked) current.add(path) else current.remove(path)
                     prefs.edit().putStringSet(KEY_PRESET_PATHS, current).apply()
                     refreshWorkBanner()
+                    refreshAutoloadScript()
                 }
             }
             binding.presetContainer.addView(check)
@@ -408,6 +499,7 @@ class SusfsFragment : Fragment(R.layout.fragment_susfs) {
                 prefs.edit().putStringSet(KEY_CUSTOM_PATHS, current).apply()
                 renderCustomPaths()
                 refreshWorkBanner()
+                refreshAutoloadScript()
             }
             binding.customContainer.addView(row.root)
         }
@@ -441,6 +533,7 @@ class SusfsFragment : Fragment(R.layout.fragment_susfs) {
         binding.pathInput.text?.clear()
         renderCustomPaths()
         refreshWorkBanner()
+        refreshAutoloadScript()
         snack(getString(R.string.susfs_path_added, raw))
     }
 
@@ -540,6 +633,8 @@ class SusfsFragment : Fragment(R.layout.fragment_susfs) {
                         else -> snack(getString(R.string.susfs_apply_saved_ok, total))
                     }
                     refreshWorkBanner()
+                    // 手动下发成功后，若开机自动挂载已开启，同步刷新保存的脚本
+                    refreshAutoloadScript()
                     // 应用后刷新状态，SUSFS 支持/版本会同步更新
                     loadDetection(refresh = true)
                 }
