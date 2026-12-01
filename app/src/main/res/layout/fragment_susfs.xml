@@ -97,23 +97,22 @@
                             android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
                             android:textColor="#DDFFFFFF" />
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/load_enable_btn"
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/switch_master"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="20dp"
-                            android:text="@string/susfs_load_enable"
-                            android:textColor="#5F4386"
-                            app:backgroundTint="#FFFFFFFF"
-                            app:icon="@drawable/rocket_launch_24px"
-                            app:iconTint="#5F4386" />
+                            android:text="@string/susfs_master_switch"
+                            android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+                            android:textColor="#FFFFFFFF" />
 
                         <TextView
+                            android:id="@+id/master_switch_summary"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
                             android:gravity="center"
-                            android:text="@string/susfs_load_enable_summary"
+                            android:text="@string/susfs_master_switch_summary"
                             android:textAppearance="@style/TextAppearance.Material3.BodySmall"
                             android:textColor="#CCFFFFFF" />
 
@@ -448,30 +447,22 @@
                         android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
                         android:textStyle="bold" />
 
-                    <LinearLayout
+                    <TextView
+                        android:id="@+id/ko_status"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
+                        android:text="@string/susfs_module_status_none"
+                        android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                        android:textColor="?android:attr/textColorSecondary" />
 
-                        <TextView
-                            android:id="@+id/ko_status"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="@string/susfs_module_status_none"
-                            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
-                            android:textColor="?android:attr/textColorSecondary" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/load_module_btn"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="12dp"
-                            android:text="@string/susfs_module_load" />
-
-                    </LinearLayout>
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switch_load_module"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="@string/susfs_module_load"
+                        android:textAppearance="@style/TextAppearance.Material3.BodyLarge" />
 
                     <TextView
                         android:layout_width="match_parent"
