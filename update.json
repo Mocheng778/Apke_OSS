@@ -1,6 +1,6 @@
 {
-  "version": "v1.3.3",
-  "versionCode": 10303,
-  "zipUrl": "https://github.com/Mocheng778/Apke_OSS/releases/download/v1.3.3/ApkeSU-v1.3.3-release.zip",
-  "changelog": "隐藏应用列表-OSS v1.3.3：① 修复点击「我的」页闪退：重写猫耳开关滑块 drawable，修正 layer-list 中非法的 <size> 子节点导致 Switch 加载失败的问题，设置页 23 个条目全部恢复正常。② 修复更新推送：修正正式版 vX.Y.Z 被误判为测试版而跳过更新检查的问题；GitHub API 请求补充 User-Agent/Accept/超时与 HTTP 状态校验，优先匹配 release 中的 APK 下载链接；跳过更新改为按远端版本记录，新版本仍会提示；设置页新增「检查更新」手动入口，可直接提示最新版本或检查失败原因。③ 模块 updateJson 指向当前 hma-oss 分支的 update.json，KernelSU/Magisk 管理器可正常收到后续版本更新推送。"
+  "version": "v1.3.4",
+  "versionCode": 10304,
+  "zipUrl": "https://github.com/Mocheng778/Apke_OSS/releases/download/v1.3.4/ApkeSU-v1.3.4-release.zip",
+  "changelog": "隐藏应用列表-OSS v1.3.4：① 全套 UI 图标重新设计：66 个界面图标替换为 Solar 圆角双色图标并经樱花粉 / 薰衣草紫 / 奶油金 / 薄荷绿重新配色，按语义分色、通透柔和，替换此前粗描边卡通风格；同步移除状态卡片图标着色，保持彩色细节。② 功能入口圆形底色改为同色系浅色徽章，解决图标与底色撞色、看不清的问题；首页状态卡片改为浅粉 / 浅紫 / 浅橙配色与深梅紫文字，深色模式同样清晰。③ 更新图标授权声明为 Solar Icon Set（CC BY 4.0）。"
 }
