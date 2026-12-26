@@ -40,9 +40,9 @@
                 android:layout_marginHorizontal="16dp"
                 android:layout_marginTop="8dp"
                 app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
-                app:cardCornerRadius="24dp"
+                app:cardCornerRadius="26dp"
                 app:cardElevation="0dp"
-                app:strokeColor="#33FF9FC0"
+                app:strokeColor="#99C58CFF"
                 app:strokeWidth="1.5dp">
 
                 <LinearLayout
@@ -50,17 +50,17 @@
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:padding="20dp">
+                    android:padding="18dp">
 
                     <FrameLayout
-                        android:layout_width="80dp"
-                        android:layout_height="80dp"
+                        android:layout_width="84dp"
+                        android:layout_height="84dp"
                         android:background="@drawable/home_avatar_ring">
 
                         <ImageView
                             android:id="@+id/home_avatar"
-                            android:layout_width="72dp"
-                            android:layout_height="72dp"
+                            android:layout_width="76dp"
+                            android:layout_height="76dp"
                             android:layout_gravity="center"
                             android:importantForAccessibility="no"
                             android:src="@drawable/home_avatar" />
@@ -70,31 +70,102 @@
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="16dp"
+                        android:layout_marginStart="14dp"
                         android:orientation="vertical">
 
                         <TextView
                             android:id="@+id/home_hidden_title"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:maxLines="2"
                             android:text="@string/home_hidden_title_off"
                             android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
+                            android:textColor="#FFFFFFFF"
+                            android:textSize="19sp"
                             android:textStyle="bold" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/home_terminal_tag"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:fontFamily="@font/anime_mono"
+                                android:letterSpacing="0.06"
+                                android:text="@string/home_terminal_tag"
+                                android:singleLine="true"
+                                android:ellipsize="end"
+                                android:textAllCaps="true"
+                                android:textColor="@color/anime_primary_dark"
+                                android:textSize="10sp" />
+
+                            <TextView
+                                android:id="@+id/home_version_badge"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:background="@drawable/anime_version_badge"
+                                android:fontFamily="@font/anime_mono"
+                                android:paddingHorizontal="10dp"
+                                android:paddingVertical="4dp"
+                                android:textColor="@color/anime_ink"
+                                android:textSize="11sp"
+                                android:textStyle="bold"
+                                tools:text="v1.3.5" />
+
+                        </LinearLayout>
 
                         <TextView
                             android:id="@+id/home_hidden_subtitle"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
+                            android:layout_marginTop="5dp"
                             android:text="@string/home_hidden_subtitle_off"
                             android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
-                            android:textColor="?android:attr/textColorSecondary" />
+                            android:textColor="#FFE2D3FA" />
 
                     </LinearLayout>
 
                 </LinearLayout>
 
             </com.google.android.material.card.MaterialCardView>
+
+            <!-- 渐变主标语 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="20dp"
+                android:layout_marginTop="22dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/home_slogan_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/anime_body"
+                    android:text="@string/home_slogan_title"
+                    android:textColor="@color/anime_primary_dark"
+                    android:textSize="26sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/home_slogan_desc"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:fontFamily="@font/anime_body"
+                    android:lineSpacingExtra="3dp"
+                    android:text="@string/home_slogan_desc"
+                    android:textColor="#FFE7DCF8"
+                    android:textSize="13sp" />
+
+            </LinearLayout>
 
             <include
                 android:id="@+id/status_card"
@@ -108,7 +179,7 @@
                 app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
                 app:cardCornerRadius="24dp"
                 app:cardElevation="0dp"
-                app:strokeColor="#33A8C653"
+                app:strokeColor="#66A78BFF"
                 app:strokeWidth="1.5dp">
 
                 <LinearLayout
@@ -171,7 +242,7 @@
                     app:cardCornerRadius="24dp"
                     app:cardElevation="0dp"
                     app:rippleColor="?attr/colorPrimary"
-                    app:strokeColor="#336FC9BE"
+                    app:strokeColor="#667DF9F0"
                     app:strokeWidth="1.5dp">
 
                     <LinearLayout
@@ -218,7 +289,7 @@
                     app:cardCornerRadius="24dp"
                     app:cardElevation="0dp"
                     app:rippleColor="?attr/colorPrimary"
-                    app:strokeColor="#33A8C653"
+                    app:strokeColor="#66A78BFF"
                     app:strokeWidth="1.5dp">
 
                     <LinearLayout

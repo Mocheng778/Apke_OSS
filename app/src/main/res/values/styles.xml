@@ -51,72 +51,83 @@
         <item name="buttonBarNeutralButtonStyle">@style/Widget.Button.TextButton.Dialog.FullWidth</item>
     </style>
 
-    <!-- 二次元按钮：樱花粉紫渐变 + 深梅紫描边 + 圆润糖果高光 -->
+    <!-- 二次元按钮：粉紫霓虹胶囊（MaterialButton 原生着色，避免覆盖背景导致崩溃） -->
     <style name="Widget.App.Anime.Button" parent="Widget.Material3.Button">
-        <item name="background">@drawable/anime_btn_primary</item>
-        <item name="backgroundTint">@null</item>
-        <item name="strokeColor">@null</item>
+        <item name="backgroundTint">@color/anime_btn_primary_fill</item>
+        <item name="strokeColor">@color/anime_btn_primary_stroke</item>
+        <item name="strokeWidth">1dp</item>
         <item name="cornerRadius">28dp</item>
         <item name="android:minHeight">48dp</item>
         <item name="android:paddingStart">20dp</item>
         <item name="android:paddingEnd">20dp</item>
         <item name="android:textColor">@color/anime_ink</item>
         <item name="iconTint">@color/anime_ink</item>
-        <item name="fontFamily">@font/anime_title</item>
-        <item name="android:fontFamily">@font/anime_title</item>
+        <item name="fontFamily">@font/anime_body</item>
+        <item name="android:fontFamily">@font/anime_body</item>
         <item name="android:textStyle">bold</item>
         <item name="rippleColor">#50FFFFFF</item>
     </style>
 
     <style name="Widget.App.Anime.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
-        <item name="background">@drawable/anime_btn_outline</item>
-        <item name="backgroundTint">@null</item>
-        <item name="strokeColor">@null</item>
+        <item name="backgroundTint">@color/anime_btn_outline_fill</item>
+        <item name="strokeColor">@color/anime_btn_stroke</item>
+        <item name="strokeWidth">1.2dp</item>
         <item name="cornerRadius">28dp</item>
         <item name="android:minHeight">48dp</item>
-        <item name="android:textColor">?colorPrimary</item>
-        <item name="iconTint">?colorPrimary</item>
-        <item name="fontFamily">@font/anime_title</item>
-        <item name="android:fontFamily">@font/anime_title</item>
+        <item name="android:textColor">#FFF6ECFF</item>
+        <item name="iconTint">#FFF6ECFF</item>
+        <item name="fontFamily">@font/anime_body</item>
+        <item name="android:fontFamily">@font/anime_body</item>
         <item name="android:textStyle">bold</item>
     </style>
 
     <style name="Widget.App.Anime.Button.Tonal" parent="Widget.Material3.Button.TonalButton">
-        <item name="background">@drawable/anime_btn_tonal</item>
-        <item name="backgroundTint">@null</item>
-        <item name="strokeColor">@null</item>
+        <item name="backgroundTint">@color/anime_btn_tonal_fill</item>
+        <item name="strokeColor">@color/anime_btn_tonal_stroke</item>
+        <item name="strokeWidth">1.2dp</item>
         <item name="cornerRadius">28dp</item>
         <item name="android:minHeight">48dp</item>
-        <item name="android:textColor">?colorOnSurface</item>
-        <item name="iconTint">?colorOnSurface</item>
-        <item name="fontFamily">@font/anime_title</item>
-        <item name="android:fontFamily">@font/anime_title</item>
+        <item name="android:textColor">#FFF6ECFF</item>
+        <item name="iconTint">#FFF6ECFF</item>
+        <item name="fontFamily">@font/anime_body</item>
+        <item name="android:fontFamily">@font/anime_body</item>
         <item name="android:textStyle">bold</item>
     </style>
 
     <style name="Widget.App.Anime.Button.Text" parent="Widget.Material3.Button.TextButton">
-        <item name="android:textColor">?colorPrimary</item>
-        <item name="iconTint">?colorPrimary</item>
-        <item name="fontFamily">@font/anime_title</item>
-        <item name="android:fontFamily">@font/anime_title</item>
+        <item name="android:textColor">@color/anime_primary_dark</item>
+        <item name="iconTint">@color/anime_primary_dark</item>
+        <item name="fontFamily">@font/anime_body</item>
+        <item name="android:fontFamily">@font/anime_body</item>
         <item name="android:textStyle">bold</item>
     </style>
 
     <style name="Widget.App.Anime.Button.Icon" parent="Widget.Material3.Button.IconButton.Outlined">
-        <item name="background">@drawable/anime_btn_outline</item>
-        <item name="backgroundTint">@null</item>
-        <item name="strokeColor">@null</item>
-        <item name="iconTint">@color/anime_ink</item>
+        <item name="backgroundTint">@color/anime_btn_outline_fill</item>
+        <item name="strokeColor">@color/anime_btn_stroke</item>
+        <item name="iconTint">#FFF6ECFF</item>
         <item name="cornerRadius">16dp</item>
     </style>
 
+    <!-- 传统按钮（支持渐变 drawable 背景） -->
     <style name="Widget.App.Anime.Button.Legacy" parent="Widget.AppCompat.Button">
         <item name="android:background">@drawable/anime_btn_outline</item>
-        <item name="android:textColor">@color/anime_ink</item>
-        <item name="android:fontFamily">@font/anime_title</item>
+        <item name="android:textColor">#FFF6ECFF</item>
+        <item name="android:fontFamily">@font/anime_body</item>
         <item name="android:textStyle">bold</item>
         <item name="android:minHeight">48dp</item>
         <item name="android:paddingStart">20dp</item>
         <item name="android:paddingEnd">20dp</item>
+    </style>
+
+    <style name="Widget.App.Anime.Button.Gradient" parent="Widget.AppCompat.Button">
+        <item name="android:background">@drawable/anime_btn_primary</item>
+        <item name="android:textColor">@color/anime_ink</item>
+        <item name="android:fontFamily">@font/anime_body</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingStart">20dp</item>
+        <item name="android:paddingEnd">20dp</item>
+        <item name="android:stateListAnimator">@null</item>
     </style>
 </resources>

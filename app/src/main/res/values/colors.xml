@@ -1,43 +1,53 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="gray">#607D8B</color>
-    <color name="invalid">#8F6B32</color>
-    <color name="debug">#000000</color>
-    <color name="info">#154A74</color>
-    <color name="warn">#375634</color>
-    <color name="error">#8F3232</color>
+    <color name="gray">#9AA8B8</color>
+    <color name="invalid">#FFC46B</color>
+    <color name="debug">#FFFFFF</color>
+    <color name="info">#7DD3FC</color>
+    <color name="warn">#FDE68A</color>
+    <color name="error">#FF8FA8</color>
 
-    <color name="ic_launcher_background">#F8CDD8</color>
+    <color name="ic_launcher_background">#2A123D</color>
 
     <color name="switch_accent_enabled">?colorPrimary</color>
     <color name="switch_accent_disabled">?colorOnSurfaceInverse</color>
     <color name="switch_neutral">?colorSurfaceContainer</color>
 
-    <!-- 二次元统一配色：樱花 + 薰衣草紫 + 奶油金 + 深梅紫墨线 -->
-    <color name="anime_ink">#322659</color>
-    <color name="anime_primary">#FF7FAE</color>
-    <color name="anime_primary_dark">#FFB2BA</color>
-    <color name="anime_primary_container">#FFD9E8</color>
-    <color name="anime_primary_container_dark">#7D2939</color>
-    <color name="anime_lavender">#B18CF0</color>
-    <color name="anime_lavender_dark">#CBB0FF</color>
-    <color name="anime_lavender_container">#EDE1FF</color>
-    <color name="anime_lavender_container_dark">#4B3472</color>
-    <color name="anime_gold">#FFC96B</color>
-    <color name="anime_bg_light">#FFFFF7FB</color>
-    <color name="anime_bg_dark">#241B33</color>
-    <color name="anime_surface_low">#FFFDF2F8</color>
-    <color name="anime_surface_low_dark">#2B2140</color>
-    <color name="anime_surface">#FFF5E9F8</color>
-    <color name="anime_surface_dark">#35294D</color>
-    <color name="anime_surface_high">#FFEFE2F4</color>
-    <color name="anime_surface_high_dark">#42325E</color>
-    <color name="anime_outline">#E8A6C4</color>
-    <color name="anime_outline_dark">#8E6AA8</color>
+    <!-- 暗黑霓虹二次元：深紫黑底 + 粉紫渐变 + 青色终端强调 -->
+    <color name="anime_ink">#2A0B3A</color>
+    <color name="anime_primary">#FF86C8</color>
+    <color name="anime_primary_dark">#FF9BD5</color>
+    <color name="anime_primary_container">#4D2465</color>
+    <color name="anime_primary_container_dark">#4D2465</color>
+    <color name="anime_lavender">#B88CFF</color>
+    <color name="anime_lavender_dark">#C6A4FF</color>
+    <color name="anime_lavender_container">#342050</color>
+    <color name="anime_lavender_container_dark">#342050</color>
+    <color name="anime_gold">#FFD58F</color>
+    <color name="anime_cyan">#7DF9F0</color>
+    <color name="anime_green">#7DF2A6</color>
+    <color name="anime_bg_light">#100819</color>
+    <color name="anime_bg_dark">#0C0616</color>
+    <color name="anime_surface_low">#B8220F33</color>
+    <color name="anime_surface_low_dark">#B8220F33</color>
+    <color name="anime_surface">#CC2A143E</color>
+    <color name="anime_surface_dark">#CC2A143E</color>
+    <color name="anime_surface_high">#E6381B52</color>
+    <color name="anime_surface_high_dark">#E6381B52</color>
+    <color name="anime_outline">#66C08CFF</color>
+    <color name="anime_outline_dark">#66C08CFF</color>
 
-    <!-- 状态卡片文字色（浅色卡片使用深梅紫，保证对比度） -->
-    <color name="status_text_active">#4A2C6F</color>
-    <color name="status_text_sub">#5E4A86</color>
-    <color name="status_text_inactive">#6A5A8C</color>
-    <color name="status_text_error">#8A3348</color>
+    <!-- 按钮填充色 -->
+    <color name="anime_btn_primary_fill">#FF86C8</color>
+    <color name="anime_btn_primary_stroke">#99FFD9F0</color>
+    <color name="anime_btn_outline_fill">#B3241238</color>
+    <color name="anime_btn_stroke">#CCC58CFF</color>
+    <color name="anime_btn_tonal_fill">#4DFF86C8</color>
+    <color name="anime_btn_tonal_stroke">#80C59AFF</color>
+
+    <!-- 状态卡片文字色（暗色卡片使用亮白/浅薰衣草，保证对比度） -->
+    <color name="status_text_active">#FFFFFFFF</color>
+    <color name="status_text_sub">#FFF0E6FF</color>
+    <color name="status_text_inactive">#FFD9CBEF</color>
+    <color name="status_text_error">#FFFFD0DC</color>
 </resources>

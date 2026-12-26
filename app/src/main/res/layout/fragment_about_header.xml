@@ -92,30 +92,31 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content" />
 
-        <com.google.android.material.button.MaterialButtonGroup
-            style="@style/Widget.Material3.MaterialButtonGroup"
-            android:layout_marginTop="@dimen/item_padding_mini"
+        <LinearLayout
             android:id="@+id/link_buttons"
+            android:layout_marginTop="@dimen/item_padding_mini"
             android:orientation="horizontal"
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
 
-            <com.google.android.material.button.MaterialButton
+            <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/link_github"
+                style="@style/Widget.App.Anime.Button.Gradient"
                 android:layout_marginEnd="8dp"
                 android:text="GitHub"
                 android:layout_weight="1"
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content" />
 
-            <com.google.android.material.button.MaterialButton
+            <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/link_telegram"
+                style="@style/Widget.App.Anime.Button.Gradient"
                 android:text="Telegram"
                 android:layout_weight="1"
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content" />
 
-        </com.google.android.material.button.MaterialButtonGroup>
+        </LinearLayout>
 
     </LinearLayout>
 

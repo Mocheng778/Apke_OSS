@@ -1,37 +1,42 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <style name="Base.AppTheme.Light" parent="Theme.Material3.Light.NoActionBar">
-        <item name="android:windowLightStatusBar">true</item>
-        <item name="android:statusBarColor">@color/anime_bg_light</item>
+    <!-- 暗黑霓虹二次元主题：无论系统亮/暗，统一使用深紫黑 + 粉紫渐变 -->
+    <style name="Base.AppTheme.Light" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowBackground">@color/anime_bg_dark</item>
 
-        <!-- 二次元按钮 / 对话框 / 卡片统一风格 -->
         <item name="materialButtonStyle">@style/Widget.App.Anime.Button</item>
         <item name="materialButtonOutlinedStyle">@style/Widget.App.Anime.Button.Outlined</item>
         <item name="materialButtonTonalStyle">@style/Widget.App.Anime.Button.Tonal</item>
         <item name="colorPrimary">@color/anime_primary</item>
         <item name="colorOnPrimary">@color/anime_ink</item>
         <item name="colorPrimaryContainer">@color/anime_primary_container</item>
-        <item name="colorOnPrimaryContainer">@color/anime_ink</item>
+        <item name="colorOnPrimaryContainer">#FFFFE6F4</item>
         <item name="colorSecondary">@color/anime_lavender</item>
-        <item name="colorOnSecondary">@android:color/white</item>
+        <item name="colorOnSecondary">@color/anime_ink</item>
         <item name="colorSecondaryContainer">@color/anime_lavender_container</item>
-        <item name="colorOnSecondaryContainer">@color/anime_ink</item>
+        <item name="colorOnSecondaryContainer">#FFF2EAFF</item>
         <item name="colorTertiary">@color/anime_gold</item>
         <item name="colorOnTertiary">@color/anime_ink</item>
-        <item name="colorSurface">@color/anime_bg_light</item>
+        <item name="colorSurface">@color/anime_bg_dark</item>
         <item name="colorSurfaceContainerLow">@color/anime_surface_low</item>
         <item name="colorSurfaceContainer">@color/anime_surface</item>
         <item name="colorSurfaceContainerHigh">@color/anime_surface_high</item>
-        <item name="colorSurfaceContainerHighest">#FFE9DCF2</item>
-        <item name="android:colorBackground">@color/anime_bg_light</item>
+        <item name="colorSurfaceContainerHighest">#FF4A2B6A</item>
+        <item name="android:colorBackground">@color/anime_bg_dark</item>
         <item name="colorOutline">@color/anime_outline</item>
+        <item name="colorOutlineVariant">#33C08CFF</item>
+        <item name="colorError">#FFFF8FB0</item>
+        <item name="colorOnError">@color/anime_ink</item>
 
-        <item name="android:statusBarColor">?android:colorBackground</item>
         <item name="android:windowActionBar">false</item>
         <item name="android:windowNoTitle">true</item>
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
 
-        <!-- 二次元字体：正文猫啃网糖圆体，标题得意黑 -->
+        <!-- 二次元字体：中文糖圆体，英文数字等宽 JetBrains Mono -->
         <item name="android:fontFamily">@font/anime_body</item>
         <item name="fontFamily">@font/anime_body</item>
         <item name="textAppearanceHeadlineLarge">@style/TextAppearance.App.AnimeTitle.HeadlineLarge</item>
@@ -40,46 +45,52 @@
         <item name="textAppearanceTitleLarge">@style/TextAppearance.App.AnimeTitle.Large</item>
         <item name="textAppearanceTitleMedium">@style/TextAppearance.App.AnimeTitle.Medium</item>
 
-        <!-- Preference title -->
         <item name="android:textAppearanceListItem">?textAppearanceSubtitle1</item>
 
         <item name="alertDialogTheme">@style/AppTheme.AlertDialog.Light</item>
         <item name="dialogCornerRadius">28dp</item>
+        <item name="toolbarStyle">@style/Widget.App.Anime.Toolbar</item>
+        <item name="preferenceCategoryTitleTextAppearance">@style/TextAppearance.App.AnimeCategory</item>
     </style>
 
     <style name="Theme.Light" parent="Base.AppTheme.Light" />
 
     <style name="Base.AppTheme" parent="Theme.Material3.Dark.NoActionBar">
-        <item name="android:statusBarColor">@color/anime_bg_dark</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowBackground">@color/anime_bg_dark</item>
 
-        <!-- 二次元按钮 / 对话框 / 卡片统一风格（夜樱紫配色） -->
         <item name="materialButtonStyle">@style/Widget.App.Anime.Button</item>
         <item name="materialButtonOutlinedStyle">@style/Widget.App.Anime.Button.Outlined</item>
         <item name="materialButtonTonalStyle">@style/Widget.App.Anime.Button.Tonal</item>
         <item name="colorPrimary">@color/anime_primary_dark</item>
         <item name="colorOnPrimary">@color/anime_ink</item>
         <item name="colorPrimaryContainer">@color/anime_primary_container_dark</item>
-        <item name="colorOnPrimaryContainer">@color/anime_bg_light</item>
+        <item name="colorOnPrimaryContainer">#FFFFE6F4</item>
         <item name="colorSecondary">@color/anime_lavender_dark</item>
         <item name="colorOnSecondary">@color/anime_ink</item>
         <item name="colorSecondaryContainer">@color/anime_lavender_container_dark</item>
-        <item name="colorOnSecondaryContainer">@color/anime_bg_light</item>
+        <item name="colorOnSecondaryContainer">#FFF2EAFF</item>
         <item name="colorTertiary">@color/anime_gold</item>
         <item name="colorOnTertiary">@color/anime_ink</item>
         <item name="colorSurface">@color/anime_bg_dark</item>
         <item name="colorSurfaceContainerLow">@color/anime_surface_low_dark</item>
         <item name="colorSurfaceContainer">@color/anime_surface_dark</item>
         <item name="colorSurfaceContainerHigh">@color/anime_surface_high_dark</item>
-        <item name="colorSurfaceContainerHighest">#4B3A69</item>
+        <item name="colorSurfaceContainerHighest">#FF4A2B6A</item>
         <item name="android:colorBackground">@color/anime_bg_dark</item>
         <item name="colorOutline">@color/anime_outline_dark</item>
+        <item name="colorOutlineVariant">#33C08CFF</item>
+        <item name="colorError">#FFFF8FB0</item>
+        <item name="colorOnError">@color/anime_ink</item>
 
         <item name="android:windowActionBar">false</item>
         <item name="android:windowNoTitle">true</item>
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
 
-        <!-- 二次元字体：正文猫啃网糖圆体，标题得意黑 -->
         <item name="android:fontFamily">@font/anime_body</item>
         <item name="fontFamily">@font/anime_body</item>
         <item name="textAppearanceHeadlineLarge">@style/TextAppearance.App.AnimeTitle.HeadlineLarge</item>
@@ -88,36 +99,50 @@
         <item name="textAppearanceTitleLarge">@style/TextAppearance.App.AnimeTitle.Large</item>
         <item name="textAppearanceTitleMedium">@style/TextAppearance.App.AnimeTitle.Medium</item>
 
-        <!-- Preference title -->
         <item name="android:textAppearanceListItem">?textAppearanceSubtitle1</item>
 
         <item name="alertDialogTheme">@style/AppTheme.AlertDialog</item>
         <item name="dialogCornerRadius">28dp</item>
+        <item name="toolbarStyle">@style/Widget.App.Anime.Toolbar</item>
+        <item name="preferenceCategoryTitleTextAppearance">@style/TextAppearance.App.AnimeCategory</item>
     </style>
 
     <style name="TextAppearance.App.AnimeTitle.HeadlineLarge" parent="TextAppearance.Material3.HeadlineLarge">
-        <item name="fontFamily">@font/anime_title</item>
-        <item name="android:fontFamily">@font/anime_title</item>
+        <item name="fontFamily">@font/anime_body</item>
+        <item name="android:fontFamily">@font/anime_body</item>
+        <item name="android:textStyle">bold</item>
     </style>
 
     <style name="TextAppearance.App.AnimeTitle.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
-        <item name="fontFamily">@font/anime_title</item>
-        <item name="android:fontFamily">@font/anime_title</item>
+        <item name="fontFamily">@font/anime_body</item>
+        <item name="android:fontFamily">@font/anime_body</item>
+        <item name="android:textStyle">bold</item>
     </style>
 
     <style name="TextAppearance.App.AnimeTitle.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
-        <item name="fontFamily">@font/anime_title</item>
-        <item name="android:fontFamily">@font/anime_title</item>
+        <item name="fontFamily">@font/anime_body</item>
+        <item name="android:fontFamily">@font/anime_body</item>
+        <item name="android:textStyle">bold</item>
     </style>
 
     <style name="TextAppearance.App.AnimeTitle.Large" parent="TextAppearance.Material3.TitleLarge">
-        <item name="fontFamily">@font/anime_title</item>
-        <item name="android:fontFamily">@font/anime_title</item>
+        <item name="fontFamily">@font/anime_body</item>
+        <item name="android:fontFamily">@font/anime_body</item>
+        <item name="android:textStyle">bold</item>
     </style>
 
     <style name="TextAppearance.App.AnimeTitle.Medium" parent="TextAppearance.Material3.TitleMedium">
-        <item name="fontFamily">@font/anime_title</item>
-        <item name="android:fontFamily">@font/anime_title</item>
+        <item name="fontFamily">@font/anime_body</item>
+        <item name="android:fontFamily">@font/anime_body</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- 等宽终端字体：英文/数字 -->
+    <style name="TextAppearance.App.AnimeMono" parent="TextAppearance.Material3.BodySmall">
+        <item name="fontFamily">@font/anime_mono</item>
+        <item name="android:fontFamily">@font/anime_mono</item>
+        <item name="android:letterSpacing">0.08</item>
+        <item name="android:textAllCaps">true</item>
     </style>
 
     <style name="Theme" parent="Base.AppTheme" />
@@ -163,5 +188,36 @@
         <item name="buttonBarPositiveButtonStyle">@style/Widget.App.Anime.Button.Text</item>
         <item name="buttonBarNegativeButtonStyle">@style/Widget.App.Anime.Button.Text</item>
         <item name="buttonBarNeutralButtonStyle">@style/Widget.App.Anime.Button.Text</item>
+    </style>
+
+    <style name="TextAppearance.App.AnimeCategory" parent="TextAppearance.Material3.TitleSmall">
+        <item name="fontFamily">@font/anime_body</item>
+        <item name="android:fontFamily">@font/anime_body</item>
+        <item name="android:textColor">@color/anime_primary_dark</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TextAppearance.App.Anime.ToolbarTitle" parent="TextAppearance.Material3.TitleLarge">
+        <item name="fontFamily">@font/anime_body</item>
+        <item name="android:fontFamily">@font/anime_body</item>
+        <item name="android:textColor">#FFFFFFFF</item>
+        <item name="android:textSize">21sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TextAppearance.App.Anime.ToolbarSubtitle" parent="TextAppearance.Material3.TitleSmall">
+        <item name="fontFamily">@font/anime_body</item>
+        <item name="android:fontFamily">@font/anime_body</item>
+        <item name="android:textColor">#FFE2D3FA</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <style name="Widget.App.Anime.Toolbar" parent="Widget.Material3.Toolbar">
+        <item name="android:background">@android:color/transparent</item>
+        <item name="titleTextAppearance">@style/TextAppearance.App.Anime.ToolbarTitle</item>
+        <item name="subtitleTextAppearance">@style/TextAppearance.App.Anime.ToolbarSubtitle</item>
+        <item name="titleTextColor">#FFFFFFFF</item>
+        <item name="subtitleTextColor">#FFE2D3FA</item>
+        <item name="navigationIconTint">#FFFFFFFF</item>
     </style>
 </resources>

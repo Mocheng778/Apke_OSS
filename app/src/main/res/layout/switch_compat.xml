@@ -10,6 +10,8 @@
     android:focusable="false"
     android:clickable="false"
     android:thumb="@drawable/switch_thumb"
+    android:thumbTint="@null"
     android:track="@drawable/switch_track"
+    android:trackTint="@null"
     android:background="@null"
     tools:ignore="UseSwitchCompatOrMaterialXml" />

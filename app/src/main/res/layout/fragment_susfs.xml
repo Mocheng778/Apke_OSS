@@ -139,7 +139,7 @@
                     android:layout_height="wrap_content"
                     android:text="@string/susfs_work_title"
                     android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
-                    android:textColor="#2E7D32"
+                    android:textColor="#FF9DF5BD"
                     android:textStyle="bold" />
 
                 <TextView
@@ -148,7 +148,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
-                    android:textColor="#388E3C"
+                    android:textColor="#FF8CE8B0"
                     tools:text="已隐藏 13 条路径" />
 
             </LinearLayout>
@@ -206,7 +206,7 @@
                 app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
                 app:cardCornerRadius="24dp"
                 app:cardElevation="0dp"
-                app:strokeColor="#33B18CF0"
+                app:strokeColor="#66C58CFF"
                 app:strokeWidth="1.5dp">
 
                 <LinearLayout
@@ -313,7 +313,7 @@
                 app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
                 app:cardCornerRadius="24dp"
                 app:cardElevation="0dp"
-                app:strokeColor="#33FF9FC0"
+                app:strokeColor="#66FF9BD5"
                 app:strokeWidth="1.5dp">
 
                 <LinearLayout
@@ -429,7 +429,7 @@
                 app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
                 app:cardCornerRadius="24dp"
                 app:cardElevation="0dp"
-                app:strokeColor="#33B18CF0"
+                app:strokeColor="#66C58CFF"
                 app:strokeWidth="1.5dp">
 
                 <LinearLayout
@@ -494,7 +494,7 @@
                 app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
                 app:cardCornerRadius="24dp"
                 app:cardElevation="0dp"
-                app:strokeColor="#33A8C653"
+                app:strokeColor="#66A78BFF"
                 app:strokeWidth="1.5dp">
 
                 <LinearLayout

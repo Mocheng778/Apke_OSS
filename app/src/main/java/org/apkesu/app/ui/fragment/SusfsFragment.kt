@@ -291,7 +291,7 @@ class SusfsFragment : Fragment(R.layout.fragment_susfs) {
         val chip = TextView(requireContext()).apply {
             text = mode.label
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-            setTextColor(if (mode.accent) Color.WHITE else Color.parseColor("#5F4386"))
+            setTextColor(if (mode.accent) Color.WHITE else Color.parseColor("#E8D9FF"))
             background = ContextCompat.getDrawable(
                 requireContext(),
                 if (mode.accent) R.drawable.susfs_chip_jailbreak else R.drawable.susfs_chip_normal

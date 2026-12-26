@@ -6,6 +6,7 @@ import android.content.res.Configuration
 import android.content.res.Resources
 import android.graphics.Color
 import android.os.Bundle
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.graphics.drawable.toDrawable
@@ -26,7 +27,11 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        enableEdgeToEdge()
+        // 固定暗黑霓虹主题：状态栏/导航栏始终使用浅色图标
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+        )
 
         // I add this manually because the E2E code is not working like I want
         // They should give us a separate method to set it for enableEdgeToEdge
@@ -56,10 +61,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun styleBottomNavigation(binding: ActivityMainBinding) {
-        // 选中指示胶囊：二次元樱花粉高亮
+        // 选中指示胶囊：霓虹粉紫高亮
         val indicatorColor = ColorStateList(
             arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf(-android.R.attr.state_checked)),
-            intArrayOf(0x33FF9EC0.toInt(), Color.TRANSPARENT)
+            intArrayOf(0x40FF86C8.toInt(), Color.TRANSPARENT)
         )
         binding.bottomNav.itemActiveIndicatorColor = indicatorColor
 
@@ -67,12 +72,10 @@ class MainActivity : AppCompatActivity() {
             intArrayOf(android.R.attr.state_checked),
             intArrayOf(-android.R.attr.state_checked)
         )
-        // 三个 Tab（主页 / 功能 / 我的）文字统一为二次元樱花粉紫：
-        // 选中用深梅紫玫粉，未选中用柔和薰衣草粉。
-        val colors = intArrayOf(0xFFB84A78.toInt(), 0xFF9B7EC4.toInt())
+        // 三个 Tab（主页 / 功能 / 我的）文字：选中亮粉白，未选中暗薰衣草
+        val colors = intArrayOf(0xFFFFE0F2.toInt(), 0xFFA594C7.toInt())
         binding.bottomNav.itemTextColor = ColorStateList(states, colors)
-        // 二次元彩色手绘图标保留原始樱花/猫耳/星光配色，不做单色着色
-        binding.bottomNav.itemIconTintList = null
+        binding.bottomNav.itemIconTintList = ColorStateList(states, colors)
     }
 
     override fun onApplyThemeResource(theme: Resources.Theme, resid: Int, first: Boolean) {
@@ -86,11 +89,7 @@ class MainActivity : AppCompatActivity() {
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
 
-        if (isNightModeEnabled(currentConfiguration) != isNightModeEnabled(newConfig)) {
-            readyToKill = false
-            recreate()
-        }
-
+        // 主题固定为暗黑霓虹，不随系统深浅色重建页面
         currentConfiguration = newConfig
     }
 

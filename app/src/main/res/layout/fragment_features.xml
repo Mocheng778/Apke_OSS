@@ -33,6 +33,18 @@
             android:orientation="vertical"
             android:paddingBottom="24dp">
 
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="20dp"
+                android:layout_marginTop="4dp"
+                android:fontFamily="@font/anime_mono"
+                android:letterSpacing="0.12"
+                android:text="@string/features_section_tag"
+                android:textColor="@color/anime_primary_dark"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -53,7 +65,7 @@
                     app:cardCornerRadius="24dp"
                     app:cardElevation="0dp"
                     app:rippleColor="?attr/colorPrimary"
-                    app:strokeColor="#33FF9FC0"
+                    app:strokeColor="#66FF9BD5"
                     app:strokeWidth="1.5dp">
 
                     <LinearLayout
@@ -63,18 +75,22 @@
                         android:orientation="vertical"
                         android:padding="22dp">
 
-                        <FrameLayout
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="4dp"
+                            android:fontFamily="@font/anime_mono"
+                            android:letterSpacing="0.18"
+                            android:text="001"
+                            android:textColor="#FFC6A4FF"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+
+                        <ImageView
                             android:layout_width="56dp"
                             android:layout_height="56dp"
-                            android:background="@drawable/feature_icon_purple">
-
-                            <ImageView
-                                android:layout_width="28dp"
-                                android:layout_height="28dp"
-                                android:layout_gravity="center"
-                                android:src="@drawable/outline_android_24" />
-
-                        </FrameLayout>
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/anime_avatar_1" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -110,7 +126,7 @@
                     app:cardCornerRadius="24dp"
                     app:cardElevation="0dp"
                     app:rippleColor="?attr/colorPrimary"
-                    app:strokeColor="#336FC9BE"
+                    app:strokeColor="#667DF9F0"
                     app:strokeWidth="1.5dp">
 
                     <LinearLayout
@@ -120,18 +136,22 @@
                         android:orientation="vertical"
                         android:padding="22dp">
 
-                        <FrameLayout
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="4dp"
+                            android:fontFamily="@font/anime_mono"
+                            android:letterSpacing="0.18"
+                            android:text="002"
+                            android:textColor="#FFC6A4FF"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+
+                        <ImageView
                             android:layout_width="56dp"
                             android:layout_height="56dp"
-                            android:background="@drawable/feature_icon_lime">
-
-                            <ImageView
-                                android:layout_width="28dp"
-                                android:layout_height="28dp"
-                                android:layout_gravity="center"
-                                android:src="@drawable/ic_outline_layers_24" />
-
-                        </FrameLayout>
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/anime_avatar_2" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -177,7 +197,7 @@
                     app:cardCornerRadius="24dp"
                     app:cardElevation="0dp"
                     app:rippleColor="?attr/colorPrimary"
-                    app:strokeColor="#33A8C653"
+                    app:strokeColor="#66A78BFF"
                     app:strokeWidth="1.5dp">
 
                     <LinearLayout
@@ -187,18 +207,22 @@
                         android:orientation="vertical"
                         android:padding="22dp">
 
-                        <FrameLayout
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="4dp"
+                            android:fontFamily="@font/anime_mono"
+                            android:letterSpacing="0.18"
+                            android:text="003"
+                            android:textColor="#FFC6A4FF"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+
+                        <ImageView
                             android:layout_width="56dp"
                             android:layout_height="56dp"
-                            android:background="@drawable/feature_icon_lime">
-
-                            <ImageView
-                                android:layout_width="28dp"
-                                android:layout_height="28dp"
-                                android:layout_gravity="center"
-                                android:src="@drawable/baseline_my_location_24" />
-
-                        </FrameLayout>
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/anime_avatar_3" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -234,7 +258,7 @@
                     app:cardCornerRadius="24dp"
                     app:cardElevation="0dp"
                     app:rippleColor="?attr/colorPrimary"
-                    app:strokeColor="#336FC9BE"
+                    app:strokeColor="#667DF9F0"
                     app:strokeWidth="1.5dp">
 
                     <LinearLayout
@@ -244,18 +268,22 @@
                         android:orientation="vertical"
                         android:padding="22dp">
 
-                        <FrameLayout
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="4dp"
+                            android:fontFamily="@font/anime_mono"
+                            android:letterSpacing="0.18"
+                            android:text="004"
+                            android:textColor="#FFC6A4FF"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+
+                        <ImageView
                             android:layout_width="56dp"
                             android:layout_height="56dp"
-                            android:background="@drawable/feature_icon_purple">
-
-                            <ImageView
-                                android:layout_width="28dp"
-                                android:layout_height="28dp"
-                                android:layout_gravity="center"
-                                android:src="@drawable/outline_storage_24" />
-
-                        </FrameLayout>
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/anime_avatar_4" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -293,7 +321,7 @@
                 app:cardCornerRadius="24dp"
                 app:cardElevation="0dp"
                 app:rippleColor="?attr/colorPrimary"
-                app:strokeColor="#33FF9FC0"
+                app:strokeColor="#66FF9BD5"
                 app:strokeWidth="1.5dp">
 
                 <LinearLayout
@@ -303,18 +331,11 @@
                     android:orientation="horizontal"
                     android:padding="20dp">
 
-                    <FrameLayout
-                        android:layout_width="56dp"
-                        android:layout_height="56dp"
-                        android:background="@drawable/feature_icon_circle">
-
-                        <ImageView
-                            android:layout_width="28dp"
-                            android:layout_height="28dp"
-                            android:layout_gravity="center"
-                            android:src="@drawable/rocket_launch_24px" />
-
-                    </FrameLayout>
+                    <ImageView
+                            android:layout_width="56dp"
+                            android:layout_height="56dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/anime_avatar_5" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -355,7 +376,7 @@
                 app:cardCornerRadius="24dp"
                 app:cardElevation="0dp"
                 app:rippleColor="?attr/colorPrimary"
-                app:strokeColor="#33B18CF0"
+                app:strokeColor="#66C58CFF"
                 app:strokeWidth="1.5dp">
 
                 <LinearLayout
@@ -365,18 +386,11 @@
                     android:orientation="horizontal"
                     android:padding="20dp">
 
-                    <FrameLayout
-                        android:layout_width="56dp"
-                        android:layout_height="56dp"
-                        android:background="@drawable/feature_icon_circle">
-
-                        <ImageView
-                            android:layout_width="28dp"
-                            android:layout_height="28dp"
-                            android:layout_gravity="center"
-                            android:src="@drawable/outline_shield_24" />
-
-                    </FrameLayout>
+                    <ImageView
+                            android:layout_width="56dp"
+                            android:layout_height="56dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/anime_avatar_1" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -417,7 +431,7 @@
                 app:cardCornerRadius="24dp"
                 app:cardElevation="0dp"
                 app:rippleColor="?attr/colorPrimary"
-                app:strokeColor="#33FF9FC0"
+                app:strokeColor="#66FF9BD5"
                 app:strokeWidth="1.5dp">
 
                 <LinearLayout
@@ -427,18 +441,11 @@
                     android:orientation="horizontal"
                     android:padding="20dp">
 
-                    <FrameLayout
-                        android:layout_width="56dp"
-                        android:layout_height="56dp"
-                        android:background="@drawable/feature_icon_circle">
-
-                        <ImageView
-                            android:layout_width="28dp"
-                            android:layout_height="28dp"
-                            android:layout_gravity="center"
-                            android:src="@drawable/outline_assignment_24" />
-
-                    </FrameLayout>
+                    <ImageView
+                            android:layout_width="56dp"
+                            android:layout_height="56dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/anime_avatar_2" />
 
                     <LinearLayout
                         android:layout_width="match_parent"

@@ -2,6 +2,8 @@ package org.apkesu.app.ui.fragment
 
 import android.content.Intent
 import android.content.res.ColorStateList
+import android.graphics.LinearGradient
+import android.graphics.Shader
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
@@ -104,6 +106,21 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         }
 
         setEdge2EdgeFlags(binding.root)
+
+        // 二次元终端：版本胶囊 + 标语渐变着色
+        binding.homeVersionBadge.text = "v${BuildConfig.VERSION_NAME} · ${BuildConfig.VERSION_CODE}"
+        binding.homeSloganTitle.post {
+            val tv = binding.homeSloganTitle
+            val w = tv.paint.measureText(tv.text?.toString() ?: "")
+            if (w > 0f) {
+                tv.paint.shader = LinearGradient(
+                    0f, 0f, w, 0f,
+                    intArrayOf(0xFFFF8FCB.toInt(), 0xFFC97BFF.toInt(), 0xFF8FA8FF.toInt()),
+                    null, Shader.TileMode.CLAMP
+                )
+                tv.invalidate()
+            }
+        }
     }
 
     override fun onStart() {

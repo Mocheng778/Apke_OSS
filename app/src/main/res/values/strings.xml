@@ -476,4 +476,8 @@
     <string name="susfs_apply_version_mismatch">已保存 %1$d 条配置到 /data/adb/，但 0 条生效：内核 SUSFS 版本与 ksu_susfs 工具不匹配（工具要求 v1.5.3+，内核更早）。请升级内核 SUSFS 补丁到 v1.5.3+，或改用与内核匹配的旧版 ksu_susfs。错误：%2$s</string>
     <string name="susfs_hint">路径隐藏要生效需两半：① 内核带 SUSFS 补丁（builtin 或 susfs_guard_lkm 模块）；② 安装 susfs4ksu 用户态模块提供 ksu_susfs 工具。本功能仅「解锁模式」（正常 LKM / GKI）可用，越狱模式下不显示。打开「启用 SUSFS 功能」总开关会加载内核模块、写入 /data/adb/susfs4ksu/（config.sh / sus_path.txt）持久化、调用 ksu_susfs add_sus_path 即时下发生效并开启开机自动挂载；关闭总开关则停用并清除已生效规则；手动下发的内核规则重启会失效，靠上述配置文件在开机时恢复。全程只写数据区 + 内核内存态 supercall，不改写 boot、system、vendor、vbmeta 等任何分区，不会触发格机。若上方显示「内核未带 SUSFS 补丁」，则本功能在该设备上无法生效——Magisk 与未打补丁的内核不支持 SUSFS，这取决于内核本身是否带补丁。</string>
     <string name="app_extra_settings_count">%d 个附加设置已被应用</string>
+    <string name="home_terminal_tag">ANIME TERMINAL</string>
+    <string name="home_slogan_title">Master it. Redefine it from here.</string>
+    <string name="home_slogan_desc">Anime · Root hiding console\nEvery step stays in your control.</string>
+    <string name="features_section_tag">01 / CONFIGURATION</string>
 </resources>

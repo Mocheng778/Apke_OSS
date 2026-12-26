@@ -4,9 +4,9 @@
     <gradient
         android:type="linear"
         android:angle="135"
-        android:startColor="#FFF4FA"
-        android:endColor="#FFE3F0" />
+        android:startColor="#FFE9F3"
+        android:endColor="#FFC7E4" />
     <stroke
         android:width="1.5dp"
-        android:color="#FFB9D6" />
+        android:color="#CCFF9BD5" />
 </shape>
