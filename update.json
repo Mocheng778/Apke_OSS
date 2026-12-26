@@ -1,6 +1,6 @@
 {
-  "version": "v1.2.8",
-  "versionCode": 10208,
-  "zipUrl": "https://github.com/Mocheng778/Apke_OSS/releases/download/v1.2.8/ApkeSU-v1.2.8-release.zip",
-  "changelog": "隐藏应用列表-OSS v1.2.8：① SUSFS 功能总开关改造：原「加载并启用」按钮改为「启用 SUSFS 功能」总开关——打开即一次性加载内核模块、下发全部隐藏路径并开启开机自动挂载；关闭即停用并清除全部已生效规则（逐条 del_sus_path、关配置开关、清空路径文件、删开机脚本/标记、卸载独立 ko）。「加载内核模块」「开机自动挂载」作为从属开关与总开关联动，也支持单独操作。② 保留 v1.2.6 的全部能力：同步上游 HMA-OSS oss-177 核心源码、内置 susfs4ksu v1.5.2-R28 模块与 ksu_susfs 工具、8 个 KMI 的 SUSFS ko、SUSFS v2.3.0 工作中横幅与已隐藏路径数、路径已保存执行成功提示。全程仅写 /data/adb/ 数据区与内核内存态，不改写任何分区，不会触发格机。"
+  "version": "v1.3.3",
+  "versionCode": 10303,
+  "zipUrl": "https://github.com/Mocheng778/Apke_OSS/releases/download/v1.3.3/ApkeSU-v1.3.3-release.zip",
+  "changelog": "隐藏应用列表-OSS v1.3.3：① 修复点击「我的」页闪退：重写猫耳开关滑块 drawable，修正 layer-list 中非法的 <size> 子节点导致 Switch 加载失败的问题，设置页 23 个条目全部恢复正常。② 修复更新推送：修正正式版 vX.Y.Z 被误判为测试版而跳过更新检查的问题；GitHub API 请求补充 User-Agent/Accept/超时与 HTTP 状态校验，优先匹配 release 中的 APK 下载链接；跳过更新改为按远端版本记录，新版本仍会提示；设置页新增「检查更新」手动入口，可直接提示最新版本或检查失败原因。③ 模块 updateJson 指向当前 hma-oss 分支的 update.json，KernelSU/Magisk 管理器可正常收到后续版本更新推送。"
 }
