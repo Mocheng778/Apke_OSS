@@ -15,6 +15,10 @@ import androidx.annotation.IdRes
 import androidx.annotation.MenuRes
 import androidx.appcompat.widget.Toolbar
 import androidx.core.view.MenuProvider
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.doOnAttach
+import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentTransaction
 import androidx.navigation.NavOptions
@@ -141,6 +145,21 @@ fun setEdge2EdgeFlags(
         insets
     }
 }
+
+private val safeDrawingInsets =
+    WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+
+fun View.applyBottomWindowInsets() {
+    val initialBottom = paddingBottom
+    ViewCompat.setOnApplyWindowInsetsListener(this) { view, insets ->
+        view.updatePadding(bottom = initialBottom + insets.contentBottomInset())
+        insets
+    }
+    doOnAttach { ViewCompat.requestApplyInsets(it) }
+}
+
+private fun WindowInsetsCompat.contentBottomInset() =
+    getInsets(safeDrawingInsets or WindowInsetsCompat.Type.ime()).bottom
 
 fun Fragment.registerOnBackCallback(back: () -> Unit) =
     requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner) { back() }

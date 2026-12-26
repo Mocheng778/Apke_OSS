@@ -3,7 +3,6 @@ package org.apkesu.app.zygote.hook
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
-import org.apkesu.app.zygote.util.Logcat.logI
 import org.apkesu.app.zygote.util.ZLUtils.getArgument
 import org.apkesu.app.zygote.util.ZygoteConstants.BROADCAST_HELPER_CLASS
 import org.apkesu.app.zygote.util.ZygoteConstants.PACKAGE_MANAGER_SERVICE_CLASS
@@ -13,8 +12,6 @@ class PmsPackageEventsHook : IFrameworkHook {
     override val TAG = "PmsPackageEventsHook"
 
     override fun load() {
-        logI(TAG) { "Load hook" }
-
         hooker.apply {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 val hookedMethodName = "sendPackageBroadcastAndNotify"

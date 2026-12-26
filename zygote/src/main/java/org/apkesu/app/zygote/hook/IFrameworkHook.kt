@@ -1,6 +1,11 @@
 package org.apkesu.app.zygote.hook
 
+import android.os.Binder
+import icu.nullptr.hidemyapplist.common.Constants
+import icu.nullptr.hidemyapplist.common.settings_presets.ReplacementItem
 import org.apkesu.app.zygote.service.UserService
+import org.apkesu.app.zygote.util.Logcat.logI
+import org.apkesu.app.zygote.util.ServiceUtils.binderLocalScope
 
 interface IFrameworkHook {
     @Suppress("PropertyName")
@@ -10,6 +15,7 @@ interface IFrameworkHook {
     val hooker get() = service.hooker
     val dataHolder get() = service.dataHolder
     val pms get() = service.pms
+    val pmn get() = service.pmn
     val config get() = service.getConfig()
     val systemApps get() = service.systemApps
 
@@ -17,4 +23,20 @@ interface IFrameworkHook {
         config.scope[caller]?.applySettingsPresets.orEmpty()
 
     fun load()
+
+    fun loadWithMessage() {
+        logI(TAG) { "Load hook" }
+
+        load()
+    }
+
+    fun getPackagesForUidLocal(callingUid: Int = Binder.getCallingUid()): Array<String> {
+        if (callingUid == Constants.UID_SYSTEM) return arrayOf()
+
+        return service.dataHolder.getOrPutUidPackageCache(callingUid) {
+            binderLocalScope { service.pms.getPackagesForUid(callingUid) }
+        }
+    }
+
+    fun handleSettings(caller: String, replacementItem: ReplacementItem): ReplacementItem? = null
 }

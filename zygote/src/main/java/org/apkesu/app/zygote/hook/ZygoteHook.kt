@@ -2,14 +2,13 @@ package org.apkesu.app.zygote.hook
 
 import android.content.pm.ServiceInfo
 import android.os.Build
-import android.os.ProcessParams
-import com.v7878.unsafe.ArtMethodUtils
 import com.v7878.unsafe.invoke.EmulatedStackFrame
 import icu.nullptr.hidemyapplist.common.Constants
 import org.apkesu.app.zygote.util.CollectionUtils.firstOrNullWithType
 import org.apkesu.app.zygote.util.CollectionUtils.lastOrNullWithType
 import org.apkesu.app.zygote.util.Logcat.logD
 import org.apkesu.app.zygote.util.Logcat.logI
+import org.apkesu.app.zygote.util.ProcessParamsWrapper
 import org.apkesu.app.zygote.util.ServiceUtils.isAppDataIsolationEnabled
 import org.apkesu.app.zygote.util.ZLUtils.dumpArgTypes
 import org.apkesu.app.zygote.util.ZLUtils.dumpArgs
@@ -18,6 +17,7 @@ import org.apkesu.app.zygote.util.ZygoteConstants.CONSTRUCTOR_METHOD_NAME
 import org.apkesu.app.zygote.util.ZygoteConstants.NATIVE_ZYGOTE_PROCESS_CLASS
 import org.apkesu.app.zygote.util.ZygoteConstants.SERVICE_RECORD_CLASS
 import org.apkesu.app.zygote.util.ZygoteConstants.ZYGOTE_PROCESS_CLASS
+import org.apkesu.app.zygote.util.psp_wrappers.BaseWrapper
 import java.util.concurrent.atomic.AtomicReference
 
 class ZygoteHook : IFrameworkHook {
@@ -29,6 +29,9 @@ class ZygoteHook : IFrameworkHook {
             config.forceMountData &&
             isAppDataIsolationEnabled(config)
 
+    @Volatile
+    private var isModern: Boolean? = null
+
     override fun load() {
         hooker.apply {
             hookBefore(
@@ -38,26 +41,23 @@ class ZygoteHook : IFrameworkHook {
                 hookIntoZygoteProcess(frame)
             }
 
-            // TODO: Try to find a way for Android 12- compatibility without harming TANGO support
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                // Try to fix PrivIsolated
-                hookBefore(
-                    SERVICE_RECORD_CLASS,
-                    CONSTRUCTOR_METHOD_NAME,
-                ) { _, frame, _ ->
-                    val args = frame.dumpArgs()
+            // Try to fix PrivIsolated
+            hookBefore(
+                SERVICE_RECORD_CLASS,
+                CONSTRUCTOR_METHOD_NAME,
+            ) { _, frame, _ ->
+                val args = frame.dumpArgs()
 
-                    val caller = args.firstOrNullWithType<String>() ?: return@hookBefore
-                    val perms = service.getRestrictedZygotePermissions(caller) ?: return@hookBefore
-                    if (!perms.contains(Constants.APP_ZYGOTE_GID)) return@hookBefore
+                val caller = args.firstOrNullWithType<String>() ?: return@hookBefore
+                val perms = service.getRestrictedZygotePermissions(caller) ?: return@hookBefore
+                if (!perms.contains(Constants.APP_ZYGOTE_GID)) return@hookBefore
 
-                    val serviceInfo = args.firstOrNullWithType<ServiceInfo>() ?: return@hookBefore
-                    if (serviceInfo.flags and ServiceInfo.FLAG_ISOLATED_PROCESS == 0) return@hookBefore
-                    if (serviceInfo.flags and ServiceInfo.FLAG_NATIVE_SERVICE != 0) return@hookBefore
+                val serviceInfo = args.firstOrNullWithType<ServiceInfo>() ?: return@hookBefore
+                if (serviceInfo.flags and ServiceInfo.FLAG_ISOLATED_PROCESS == 0) return@hookBefore
+                if (serviceInfo.flags and ServiceInfo.FLAG_NATIVE_SERVICE != 0) return@hookBefore
 
-                    logD(TAG) { "@serviceRecord: Isolated process becomes app zygote process for $caller service" }
-                    serviceInfo.flags = serviceInfo.flags or ServiceInfo.FLAG_USE_APP_ZYGOTE
-                }
+                logD(TAG) { "@serviceRecord: Isolated process becomes app zygote process for $caller service" }
+                serviceInfo.flags = serviceInfo.flags or ServiceInfo.FLAG_USE_APP_ZYGOTE
             }
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN) {
@@ -72,11 +72,14 @@ class ZygoteHook : IFrameworkHook {
     }
 
     private fun hookIntoZygoteProcess(frame: EmulatedStackFrame) {
-        val isModern = frame.type().parameterCount() < 3
+        if (isModern == null) {
+            isModern = frame.type().parameterCount() < 3
+        }
+
         val args = frame.dumpArgs()
         logD(TAG) { "@startZygoteProcess: Starting ${args.contentToString()}, modern: $isModern" }
 
-        if (isModern) {
+        if (isModern!!) {
             hookIntoZygoteProcessModern(frame, args)
         } else {
             hookIntoZygoteProcessLegacy(frame, args)
@@ -124,23 +127,18 @@ class ZygoteHook : IFrameworkHook {
      * This method is added on Android 17 QPR3 Beta 1
      */
     private fun hookIntoZygoteProcessModern(frame: EmulatedStackFrame, args: Array<Any?>) {
-        val processParams = args[1] as ProcessParams
+        val processParams = ProcessParamsWrapper.wrap(args[1])
 
         val caller = processParams.packageName
         val isHookEnabled = service.isHookEnabled(caller)
         if (!isHookEnabled) return
 
-        fun makeProcessParamsBuilder(): ProcessParams.Builder {
-            val constructor = ProcessParams.Builder::class.java
-                .getDeclaredConstructor(ProcessParams::class.java)
-            ArtMethodUtils.makeExecutablePublic(constructor)
-            return (constructor.newInstance(processParams) as ProcessParams.Builder).apply {
-                // they don't set zygotePolicyFlags in that constructor, so an override maybe required
-                setZygotePolicyFlags(processParams.zygotePolicyFlags)
-            }
+        fun makeProcessParamsBuilder() = processParams.newBuilder().apply {
+            // they don't set zygotePolicyFlags in that constructor, so an override maybe required
+            setZygotePolicyFlags(processParams.zygotePolicyFlags)
         }
 
-        var builder: ProcessParams.Builder? = null
+        var builder: BaseWrapper.Builder? = null
 
         if (forceMountData && !systemApps.contains(caller) &&
             processParams.targetSdkVersion < Build.VERSION_CODES.R && processParams.isTopApp) {
@@ -185,7 +183,7 @@ class ZygoteHook : IFrameworkHook {
 
             if (clazz == String::class.java) {
                 val targetSDKVar = args[i - 1]
-                if (targetSDKVar is Int && targetSDKVar >= 30) {
+                if (targetSDKVar is Int && targetSDKVar >= Build.VERSION_CODES.R) {
                     return Pair(false, gIDsVarIndex)
                 }
             }

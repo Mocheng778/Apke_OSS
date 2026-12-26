@@ -2,9 +2,11 @@ package org.apkesu.app.zygote.util
 
 import android.content.Intent
 import android.content.pm.IPackageManager
+import android.content.pm.PackageManager
 import android.content.pm.ResolveInfo
 import icu.nullptr.hidemyapplist.common.Utils.conflictedModules
 import org.apkesu.app.zygote.util.ContextUtils.packageManager
+import org.apkesu.app.zygote.util.ServiceUtils.binderLocalScope
 import org.apkesu.app.zygote.util.ZLUtils.callMethodWithTypes
 
 object PackageManagerUtils {
@@ -12,6 +14,10 @@ object PackageManagerUtils {
         // we shouldn't apply hooks when the HMA/HMAL detected
         return conflictedModules.any { isPackageAvailable(it, 0) }
     }
+
+    fun IPackageManager.callerHasPermission(permName: String, pkgName: String, userId: Int) = binderLocalScope {
+        checkPermission(permName, pkgName, userId)
+    } == PackageManager.PERMISSION_GRANTED
 
     // This part is a copy of Android code
     fun getLaunchIntentForPackageAsUser(packageName: String, userId: Int): Intent? {

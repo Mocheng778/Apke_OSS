@@ -128,6 +128,7 @@ class AboutFragment : Fragment(R.layout.fragment_about) {
             addDevItem(this, R.drawable.cont_fk, "frknkrc44", "ApkeSU Developer", "https://github.com/frknkrc44")
             addDevItem(this, R.drawable.cont_oukaromf, "OukaroMF", "ApkeSU Alt Icon Designer", "https://github.com/OukaroMF")
             addDevItem(this, R.drawable.cont_chunqiu, "longze", "ApkeSU Contributor", null)
+            addDevItem(this, R.drawable.cont_zaptyp, "Silvarkyy", "ApkeSU Contributor", "https://github.com/Zaptyp")
         }
 
         // Original HMA devs

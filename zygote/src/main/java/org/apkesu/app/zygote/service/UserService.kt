@@ -12,7 +12,6 @@ import org.apkesu.app.zygote.util.ActivityManagerUtils.registerUidObserver
 import org.apkesu.app.zygote.util.Logcat.logD
 import org.apkesu.app.zygote.util.Logcat.logE
 import org.apkesu.app.zygote.util.Logcat.logI
-import org.apkesu.app.zygote.util.ServiceUtils.waitForService
 import org.apkesu.app.zygote.util.UidObserverAdapter
 import org.apkesu.app.zygote.util.ZLUtils.getStaticIntField
 
@@ -65,7 +64,6 @@ object UserService {
 
         logI(TAG) { "Initialize HMAService - Version ${BuildConfig.APP_VERSION_NAME}" }
 
-        waitForService("activity")
         registerUidObserver(
             uidObserver,
             getActMgrField("UID_OBSERVER_ACTIVE"),
