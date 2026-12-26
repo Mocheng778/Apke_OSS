@@ -66,7 +66,7 @@
                         <FrameLayout
                             android:layout_width="56dp"
                             android:layout_height="56dp"
-                            android:background="@drawable/feature_icon_circle">
+                            android:background="@drawable/feature_icon_purple">
 
                             <ImageView
                                 android:layout_width="28dp"
@@ -123,7 +123,7 @@
                         <FrameLayout
                             android:layout_width="56dp"
                             android:layout_height="56dp"
-                            android:background="@drawable/feature_icon_teal">
+                            android:background="@drawable/feature_icon_lime">
 
                             <ImageView
                                 android:layout_width="28dp"
@@ -247,7 +247,7 @@
                         <FrameLayout
                             android:layout_width="56dp"
                             android:layout_height="56dp"
-                            android:background="@drawable/feature_icon_teal">
+                            android:background="@drawable/feature_icon_purple">
 
                             <ImageView
                                 android:layout_width="28dp"
@@ -368,7 +368,7 @@
                     <FrameLayout
                         android:layout_width="56dp"
                         android:layout_height="56dp"
-                        android:background="@drawable/feature_icon_purple">
+                        android:background="@drawable/feature_icon_circle">
 
                         <ImageView
                             android:layout_width="28dp"

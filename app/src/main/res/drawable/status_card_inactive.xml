@@ -5,10 +5,10 @@
     <gradient
         android:type="linear"
         android:angle="0"
-        android:startColor="#D8CFEA"
-        android:centerColor="#E8DCF0"
-        android:endColor="#F2E2EC" />
+        android:startColor="#F5EFFB"
+        android:centerColor="#EFE8F8"
+        android:endColor="#E9E1F6" />
     <stroke
         android:width="1.5dp"
-        android:color="#8E7AB5" />
+        android:color="#CDBDEC" />
 </shape>

@@ -18,7 +18,6 @@ import android.widget.TextView
 import androidx.annotation.DrawableRes
 import androidx.core.net.toUri
 import androidx.core.view.isVisible
-import androidx.core.widget.TextViewCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -322,7 +321,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             if (isWorking) {
                 if (isNoHooks) {
                     val colorError = ColorStateList.valueOf(
-                        getColor(R.color.md_theme_material_amber_dark_error))
+                        getColor(R.color.status_text_error))
 
                     moduleStatus.setText(R.string.sick_mode_title)
                     moduleStatus.setTextColor(colorError)
@@ -349,6 +348,9 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                     } else {
                         ServiceClient.serviceVersionName
                     }
+                    moduleStatus.setTextColor(getColor(R.color.status_text_active))
+                    serviceStatus.setTextColor(getColor(R.color.status_text_sub))
+                    filterCount.setTextColor(getColor(R.color.status_text_sub))
                     moduleStatus.text =
                         getString(R.string.home_xposed_activated, versionNameSimple)
                     root.setOnLongClickListener {
@@ -365,14 +367,13 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                         getString(R.string.home_xposed_filter_count, ServiceClient.filterCount)
                 }
             } else {
+                moduleStatus.setTextColor(getColor(R.color.status_text_inactive))
+                serviceStatus.setTextColor(getColor(R.color.status_text_inactive))
                 setStatusIcon(R.drawable.sentiment_very_dissatisfied_24px)
                 moduleStatus.setText(R.string.home_xposed_not_activated)
                 serviceStatus.setText(R.string.home_xposed_service_off)
                 filterCount.isVisible = false
             }
-
-            TextViewCompat.setCompoundDrawableTintList(
-                moduleStatus, moduleStatus.textColors)
         }
 
         val isHidden = isWorking && !isNoHooks

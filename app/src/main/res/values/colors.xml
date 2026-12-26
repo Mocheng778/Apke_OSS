@@ -34,4 +34,10 @@
     <color name="anime_surface_high_dark">#42325E</color>
     <color name="anime_outline">#E8A6C4</color>
     <color name="anime_outline_dark">#8E6AA8</color>
+
+    <!-- 状态卡片文字色（浅色卡片使用深梅紫，保证对比度） -->
+    <color name="status_text_active">#4A2C6F</color>
+    <color name="status_text_sub">#5E4A86</color>
+    <color name="status_text_inactive">#6A5A8C</color>
+    <color name="status_text_error">#8A3348</color>
 </resources>

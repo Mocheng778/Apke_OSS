@@ -1,0 +1,8 @@
+Solar Icon Set (bold-duotone) — https://www.figma.com/community/file/1166831539721848736
+Author: 480 Design
+License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+Source (Iconify): https://icon-sets.iconify.design/solar/
+
+本应用的 66 个界面图标基于 Solar Icon Set 的 bold-duotone 风格重新配色（樱花粉 / 薰衣草紫 / 奶油金 / 薄荷绿）后使用，
+遵循 CC BY 4.0 许可，已在此注明原作者与许可信息。
