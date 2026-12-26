@@ -125,7 +125,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                         )
 
                         findViewById<TextView>(android.R.id.text1).setTextColor(textColor)
-                        findViewById<ImageView>(android.R.id.icon).setColorFilter(textColor)
+                        // 保留二次元彩色图标原色，不做单色着色
+                        findViewById<ImageView>(android.R.id.icon).clearColorFilter()
                     }
 
                     (layoutParams as LinearLayout.LayoutParams).apply {

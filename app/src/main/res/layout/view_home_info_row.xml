@@ -11,8 +11,7 @@
         android:id="@+id/info_row_icon"
         android:layout_width="24dp"
         android:layout_height="24dp"
-        android:importantForAccessibility="no"
-        app:tint="?attr/colorPrimary" />
+        android:importantForAccessibility="no" />
 
     <TextView
         android:id="@+id/info_row_label"

@@ -15,8 +15,7 @@
         android:src="@drawable/outline_android_24"
         android:layout_marginBottom="8dp"
         android:layout_width="@dimen/app_icon_size"
-        android:layout_height="@dimen/app_icon_size"
-        app:tint="?colorControlNormal" />
+        android:layout_height="@dimen/app_icon_size" />
 
     <TextView
         android:id="@+id/list_empty_text"

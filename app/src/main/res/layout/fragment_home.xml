@@ -190,8 +190,7 @@
                                 android:layout_width="24dp"
                                 android:layout_height="24dp"
                                 android:layout_gravity="center"
-                                android:src="@drawable/outline_backup_24"
-                                app:tint="@android:color/white" />
+                                android:src="@drawable/outline_backup_24" />
 
                         </FrameLayout>
 
@@ -238,8 +237,7 @@
                                 android:layout_width="24dp"
                                 android:layout_height="24dp"
                                 android:layout_gravity="center"
-                                android:src="@drawable/outline_settings_backup_restore_24"
-                                app:tint="@android:color/white" />
+                                android:src="@drawable/outline_settings_backup_restore_24" />
 
                         </FrameLayout>
 

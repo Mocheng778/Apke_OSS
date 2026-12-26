@@ -16,8 +16,7 @@
         android:layout_marginRight="24dp"
         android:padding="8dp"
         android:layout_width="@dimen/app_icon_size"
-        android:layout_height="@dimen/app_icon_size"
-        app:tint="@android:color/background_light" />
+        android:layout_height="@dimen/app_icon_size" />
 
     <TextView
         android:id="@android:id/text1"

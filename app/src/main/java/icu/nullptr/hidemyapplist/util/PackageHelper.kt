@@ -168,7 +168,7 @@ object PackageHelper {
 
     fun loadAppIcon(packageName: String): Drawable = runBlocking {
         getCacheNoThrow()[packageName]?.icon ?:
-            android.R.drawable.sym_def_app_icon.asDrawable(hmaApp)
+            R.drawable.anime_sparkle.asDrawable(hmaApp)
     }
 
     fun loadUserIds(packageName: String): Set<Int> = runBlocking {
@@ -195,7 +195,7 @@ object PackageHelper {
 
                 return ResourcesCompat.getDrawable(
                     hmaApp.resources,
-                    android.R.drawable.sym_def_app_icon,
+                    R.drawable.anime_sparkle,
                     hmaApp.theme,
                 )!!
             }

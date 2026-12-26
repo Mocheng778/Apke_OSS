@@ -1,6 +1,29 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <style name="Base.AppTheme.Light" parent="Theme.Material3.DynamicColors.Light">
+    <style name="Base.AppTheme.Light" parent="Theme.Material3.Light.NoActionBar">
         <item name="android:windowLightStatusBar">true</item>
+        <item name="android:statusBarColor">@color/anime_bg_light</item>
+
+        <!-- 二次元按钮 / 对话框 / 卡片统一风格 -->
+        <item name="materialButtonStyle">@style/Widget.App.Anime.Button</item>
+        <item name="materialButtonOutlinedStyle">@style/Widget.App.Anime.Button.Outlined</item>
+        <item name="materialButtonTonalStyle">@style/Widget.App.Anime.Button.Tonal</item>
+        <item name="colorPrimary">@color/anime_primary</item>
+        <item name="colorOnPrimary">@color/anime_ink</item>
+        <item name="colorPrimaryContainer">@color/anime_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/anime_ink</item>
+        <item name="colorSecondary">@color/anime_lavender</item>
+        <item name="colorOnSecondary">@android:color/white</item>
+        <item name="colorSecondaryContainer">@color/anime_lavender_container</item>
+        <item name="colorOnSecondaryContainer">@color/anime_ink</item>
+        <item name="colorTertiary">@color/anime_gold</item>
+        <item name="colorOnTertiary">@color/anime_ink</item>
+        <item name="colorSurface">@color/anime_bg_light</item>
+        <item name="colorSurfaceContainerLow">@color/anime_surface_low</item>
+        <item name="colorSurfaceContainer">@color/anime_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/anime_surface_high</item>
+        <item name="colorSurfaceContainerHighest">#FFE9DCF2</item>
+        <item name="android:colorBackground">@color/anime_bg_light</item>
+        <item name="colorOutline">@color/anime_outline</item>
 
         <item name="android:statusBarColor">?android:colorBackground</item>
         <item name="android:windowActionBar">false</item>
@@ -21,12 +44,36 @@
         <item name="android:textAppearanceListItem">?textAppearanceSubtitle1</item>
 
         <item name="alertDialogTheme">@style/AppTheme.AlertDialog.Light</item>
-        <item name="dialogCornerRadius">24dp</item>
+        <item name="dialogCornerRadius">28dp</item>
     </style>
 
     <style name="Theme.Light" parent="Base.AppTheme.Light" />
 
-    <style name="Base.AppTheme" parent="Theme.Material3.DynamicColors.Dark">
+    <style name="Base.AppTheme" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:statusBarColor">@color/anime_bg_dark</item>
+
+        <!-- 二次元按钮 / 对话框 / 卡片统一风格（夜樱紫配色） -->
+        <item name="materialButtonStyle">@style/Widget.App.Anime.Button</item>
+        <item name="materialButtonOutlinedStyle">@style/Widget.App.Anime.Button.Outlined</item>
+        <item name="materialButtonTonalStyle">@style/Widget.App.Anime.Button.Tonal</item>
+        <item name="colorPrimary">@color/anime_primary_dark</item>
+        <item name="colorOnPrimary">@color/anime_ink</item>
+        <item name="colorPrimaryContainer">@color/anime_primary_container_dark</item>
+        <item name="colorOnPrimaryContainer">@color/anime_bg_light</item>
+        <item name="colorSecondary">@color/anime_lavender_dark</item>
+        <item name="colorOnSecondary">@color/anime_ink</item>
+        <item name="colorSecondaryContainer">@color/anime_lavender_container_dark</item>
+        <item name="colorOnSecondaryContainer">@color/anime_bg_light</item>
+        <item name="colorTertiary">@color/anime_gold</item>
+        <item name="colorOnTertiary">@color/anime_ink</item>
+        <item name="colorSurface">@color/anime_bg_dark</item>
+        <item name="colorSurfaceContainerLow">@color/anime_surface_low_dark</item>
+        <item name="colorSurfaceContainer">@color/anime_surface_dark</item>
+        <item name="colorSurfaceContainerHigh">@color/anime_surface_high_dark</item>
+        <item name="colorSurfaceContainerHighest">#4B3A69</item>
+        <item name="android:colorBackground">@color/anime_bg_dark</item>
+        <item name="colorOutline">@color/anime_outline_dark</item>
+
         <item name="android:windowActionBar">false</item>
         <item name="android:windowNoTitle">true</item>
         <item name="windowActionBar">false</item>
@@ -45,7 +92,7 @@
         <item name="android:textAppearanceListItem">?textAppearanceSubtitle1</item>
 
         <item name="alertDialogTheme">@style/AppTheme.AlertDialog</item>
-        <item name="dialogCornerRadius">24dp</item>
+        <item name="dialogCornerRadius">28dp</item>
     </style>
 
     <style name="TextAppearance.App.AnimeTitle.HeadlineLarge" parent="TextAppearance.Material3.HeadlineLarge">
@@ -105,9 +152,16 @@
     </style>
 
     <style name="AppTheme.AlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
-        <item name="android:background">?colorPrimarySurface</item>
+        <item name="android:background">@drawable/anime_dialog_bg_dark</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.App.Anime.Button.Text</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.App.Anime.Button.Text</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Widget.App.Anime.Button.Text</item>
     </style>
 
     <style name="AppTheme.AlertDialog.Light" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="android:background">@drawable/anime_dialog_bg</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.App.Anime.Button.Text</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.App.Anime.Button.Text</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Widget.App.Anime.Button.Text</item>
     </style>
 </resources>

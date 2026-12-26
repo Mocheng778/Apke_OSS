@@ -10,7 +10,6 @@ import androidx.annotation.ColorRes
 import androidx.annotation.StyleRes
 import androidx.core.content.res.ResourcesCompat
 import androidx.fragment.app.Fragment
-import com.google.android.material.color.DynamicColors
 import icu.nullptr.hidemyapplist.service.PrefManager
 import org.apkesu.app.R
 import org.apkesu.app.ui.util.FixedSizeDrawable
@@ -60,7 +59,8 @@ object ThemeUtils {
         "MATERIAL_BLUE_GREY" to R.style.ThemeOverlay_Dark_MaterialBlueGrey
     )
 
-    val isSystemAccent get() = DynamicColors.isDynamicColorAvailable() && PrefManager.followSystemAccent
+    // 二次元主题固定配色，不跟随系统动态色
+    val isSystemAccent get() = false
 
     fun isNightMode(context: Context) = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
 
@@ -79,9 +79,9 @@ object ThemeUtils {
     @StyleRes
     fun getColorThemeStyleRes(context: Context): Int {
         return if (isNightMode(context)) {
-            darkColorThemeMap[colorTheme] ?: R.style.ThemeOverlay_Dark_MaterialBlue
+            R.style.ThemeOverlay_Anime_Dark
         } else {
-            colorThemeMap[colorTheme] ?: R.style.ThemeOverlay_Light_MaterialBlue
+            R.style.ThemeOverlay_Anime_Light
         }
     }
 

@@ -10,8 +10,6 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.graphics.drawable.toDrawable
 import androidx.navigation.findNavController
-import com.google.android.material.color.DynamicColors
-import com.google.android.material.color.DynamicColorsOptions
 import icu.nullptr.hidemyapplist.MyApp.Companion.hmaApp
 import icu.nullptr.hidemyapplist.service.PrefManager
 import icu.nullptr.hidemyapplist.service.ServiceClient
@@ -35,17 +33,8 @@ class MainActivity : AppCompatActivity() {
         // Source: https://github.com/androidx/androidx/blob/c0f9aabcf6f32029249ac7647711744b68e2a003/activity/activity/src/main/java/androidx/activity/EdgeToEdge.kt#L299
         window.isNavigationBarContrastEnforced = !PrefManager.systemWallpaper
 
-        if (DynamicColors.isDynamicColorAvailable()) {
-            DynamicColors.applyToActivityIfAvailable(
-                this,
-                DynamicColorsOptions.Builder().also {
-                    if (!ThemeUtils.isSystemAccent)
-                        it.setThemeOverlay(ThemeUtils.getColorThemeStyleRes(this))
-                }.build()
-            )
-        } else {
-            theme.applyStyle(ThemeUtils.getColorThemeStyleRes(this), true)
-        }
+        // 统一二次元配色：不跟随系统动态色，固定应用樱花/薰衣草主题
+        theme.applyStyle(ThemeUtils.getColorThemeStyleRes(this), true)
 
         currentConfiguration = resources.configuration
 
@@ -67,10 +56,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun styleBottomNavigation(binding: ActivityMainBinding) {
-        // 选中指示胶囊：柔和粉色高亮
+        // 选中指示胶囊：二次元樱花粉高亮
         val indicatorColor = ColorStateList(
             arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf(-android.R.attr.state_checked)),
-            intArrayOf(0x33E91E63.toInt(), Color.TRANSPARENT)
+            intArrayOf(0x33FF9EC0.toInt(), Color.TRANSPARENT)
         )
         binding.bottomNav.itemActiveIndicatorColor = indicatorColor
 
@@ -78,9 +67,9 @@ class MainActivity : AppCompatActivity() {
             intArrayOf(android.R.attr.state_checked),
             intArrayOf(-android.R.attr.state_checked)
         )
-        // 三个 Tab（主页 / 功能 / 我的）的图标与文字统一为粉红色：
-        // 选中用较深的玫粉保证浅色底栏上的可读性，未选中用略浅的粉红。
-        val colors = intArrayOf(0xFFD81B60.toInt(), 0xFFEC6A9C.toInt())
+        // 三个 Tab（主页 / 功能 / 我的）文字统一为二次元樱花粉紫：
+        // 选中用深梅紫玫粉，未选中用柔和薰衣草粉。
+        val colors = intArrayOf(0xFFB84A78.toInt(), 0xFF9B7EC4.toInt())
         binding.bottomNav.itemTextColor = ColorStateList(states, colors)
         // 二次元彩色手绘图标保留原始樱花/猫耳/星光配色，不做单色着色
         binding.bottomNav.itemIconTintList = null

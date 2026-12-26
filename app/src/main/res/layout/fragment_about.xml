@@ -52,7 +52,6 @@
 
                 <ImageView
                     android:src="@drawable/keyboard_arrow_down_24px"
-                    app:tint="?colorPrimary"
                     android:id="@+id/expand_devs"
                     android:importantForAccessibility="no"
                     android:layout_width="@dimen/vector_icon_size"

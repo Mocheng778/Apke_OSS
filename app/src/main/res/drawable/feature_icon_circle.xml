@@ -6,4 +6,7 @@
         android:angle="0"
         android:startColor="#FF9FC0"
         android:endColor="#FF7EB6" />
+    <stroke
+        android:width="1.5dp"
+        android:color="#4B2C8F" />
 </shape>

@@ -18,7 +18,6 @@ import androidx.preference.PreferenceDataStore
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.SeekBarPreference
 import androidx.preference.SwitchPreferenceCompat
-import com.google.android.material.color.DynamicColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dev.androidbroadcast.vbpd.viewBinding
 import icu.nullptr.hidemyapplist.MyApp.Companion.hmaApp
@@ -348,22 +347,11 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PreferenceFragmen
                 }
             }
 
-            findPreference<SwitchPreferenceCompat>("followSystemAccent")?.also {
-                it.isVisible = DynamicColors.isDynamicColorAvailable()
-
-                it.setOnPreferenceChangeListener { _, _ ->
-                    recreateMainActivity()
-                    true
-                }
-            }
-
-            findPreference<ListPreference>("themeColor")?.also {
-                if (!DynamicColors.isDynamicColorAvailable()) it.dependency = null
-
-                it.setOnPreferenceChangeListener { _, _ ->
-                    recreateMainActivity()
-                    true
-                }
+            // 二次元主题固定樱花/薰衣草配色，隐藏系统强调色与主题色切换
+            findPreference<SwitchPreferenceCompat>("followSystemAccent")?.isVisible = false
+            findPreference<ListPreference>("themeColor")?.let {
+                it.isVisible = false
+                it.dependency = null
             }
 
             findPreference<ListPreference>("darkTheme")?.setOnPreferenceChangeListener { _, newValue ->

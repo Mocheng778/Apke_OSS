@@ -21,7 +21,6 @@
         android:layout_height="36dp"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:contentDescription="@string/susfs_remove"
-        android:src="@drawable/outline_delete_24"
-        app:tint="?android:attr/textColorSecondary" />
+        android:src="@drawable/outline_delete_24" />
 
 </LinearLayout>

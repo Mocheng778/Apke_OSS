@@ -25,4 +25,46 @@
     <style name="ThemeOverlay.Wallpaper">
         <item name="android:windowShowWallpaper">true</item>
     </style>
+
+    <!-- 二次元统一配色（浅色：樱花粉 + 薰衣草紫） -->
+    <style name="ThemeOverlay_Anime_Light">
+        <item name="colorPrimary">@color/anime_primary</item>
+        <item name="colorOnPrimary">@color/anime_ink</item>
+        <item name="colorPrimaryContainer">@color/anime_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/anime_ink</item>
+        <item name="colorSecondary">@color/anime_lavender</item>
+        <item name="colorOnSecondary">@android:color/white</item>
+        <item name="colorSecondaryContainer">@color/anime_lavender_container</item>
+        <item name="colorOnSecondaryContainer">@color/anime_ink</item>
+        <item name="colorTertiary">@color/anime_gold</item>
+        <item name="colorOnTertiary">@color/anime_ink</item>
+        <item name="colorSurface">@color/anime_bg_light</item>
+        <item name="colorSurfaceContainerLow">@color/anime_surface_low</item>
+        <item name="colorSurfaceContainer">@color/anime_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/anime_surface_high</item>
+        <item name="colorSurfaceContainerHighest">#FFE9DCF2</item>
+        <item name="android:colorBackground">@color/anime_bg_light</item>
+        <item name="colorOutline">@color/anime_outline</item>
+    </style>
+
+    <!-- 二次元统一配色（深色：夜樱紫） -->
+    <style name="ThemeOverlay_Anime_Dark">
+        <item name="colorPrimary">@color/anime_primary_dark</item>
+        <item name="colorOnPrimary">@color/anime_ink</item>
+        <item name="colorPrimaryContainer">@color/anime_primary_container_dark</item>
+        <item name="colorOnPrimaryContainer">@color/anime_bg_light</item>
+        <item name="colorSecondary">@color/anime_lavender_dark</item>
+        <item name="colorOnSecondary">@color/anime_ink</item>
+        <item name="colorSecondaryContainer">@color/anime_lavender_container_dark</item>
+        <item name="colorOnSecondaryContainer">@color/anime_bg_light</item>
+        <item name="colorTertiary">@color/anime_gold</item>
+        <item name="colorOnTertiary">@color/anime_ink</item>
+        <item name="colorSurface">@color/anime_bg_dark</item>
+        <item name="colorSurfaceContainerLow">@color/anime_surface_low_dark</item>
+        <item name="colorSurfaceContainer">@color/anime_surface_dark</item>
+        <item name="colorSurfaceContainerHigh">@color/anime_surface_high_dark</item>
+        <item name="colorSurfaceContainerHighest">#4B3A69</item>
+        <item name="android:colorBackground">@color/anime_bg_dark</item>
+        <item name="colorOutline">@color/anime_outline_dark</item>
+    </style>
 </resources>

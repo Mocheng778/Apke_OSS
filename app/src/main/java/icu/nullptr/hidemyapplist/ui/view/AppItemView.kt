@@ -7,6 +7,7 @@ import androidx.core.view.isVisible
 import dev.androidbroadcast.vbpd.CreateMethod
 import dev.androidbroadcast.vbpd.viewBinding
 import icu.nullptr.hidemyapplist.util.PackageHelper
+import org.apkesu.app.R
 import org.apkesu.app.databinding.AppItemViewBinding
 
 class AppItemView @JvmOverloads constructor(
@@ -41,7 +42,7 @@ class AppItemView @JvmOverloads constructor(
             binding.icon.setImageDrawable(PackageHelper.loadAppIcon(packageName))
         } catch (_: Throwable) {
             binding.label.text = packageName
-            binding.icon.setImageResource(android.R.drawable.sym_def_app_icon)
+            binding.icon.setImageResource(R.drawable.anime_sparkle)
         }
     }
 }
