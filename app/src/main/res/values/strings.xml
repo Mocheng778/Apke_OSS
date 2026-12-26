@@ -461,7 +461,6 @@
     <string name="susfs_apply_failed">执行失败，请重试或查看探测诊断</string>
     <string name="susfs_apply_exec_failed">下发失败：%1$s</string>
     <string name="susfs_apply_kernel_inactive">内核未检测到 SUSFS 支持，请先加载匹配的内核模块或刷入带 SUSFS 补丁的内核</string>
-    <string name="susfs_apply_partial">仅 %1$d/%2$d 条路径生效：%3$s</string>
     <string name="susfs_apply_noroot">未检测到 Root，无法写入</string>
     <string name="susfs_select_first">请先选择或添加需要隐藏的路径</string>
     <string name="susfs_loaded">已即时下发，%1$d 条路径已在内核生效（重启后由 susfs4ksu 模块自动恢复）</string>
@@ -470,4 +469,5 @@
     <string name="susfs_apply_partial">已下发 %1$d / %2$d 条路径，部分未生效（内核可能未编译对应特性）</string>
     <string name="susfs_apply_version_mismatch">已保存 %1$d 条配置到 /data/adb/，但 0 条生效：内核 SUSFS 版本与 ksu_susfs 工具不匹配（工具要求 v1.5.3+，内核更早）。请升级内核 SUSFS 补丁到 v1.5.3+，或改用与内核匹配的旧版 ksu_susfs。错误：%2$s</string>
     <string name="susfs_hint">路径隐藏要生效需两半：① 内核带 SUSFS 补丁（builtin 或 susfs_guard_lkm 模块）；② 安装 susfs4ksu 用户态模块提供 ksu_susfs 工具。本功能仅「解锁模式」（正常 LKM / GKI）可用，越狱模式下不显示。打开「启用 SUSFS 功能」总开关会加载内核模块、写入 /data/adb/susfs4ksu/（config.sh / sus_path.txt）持久化、调用 ksu_susfs add_sus_path 即时下发生效并开启开机自动挂载；关闭总开关则停用并清除已生效规则；手动下发的内核规则重启会失效，靠上述配置文件在开机时恢复。全程只写数据区 + 内核内存态 supercall，不改写 boot、system、vendor、vbmeta 等任何分区，不会触发格机。若上方显示「内核未带 SUSFS 补丁」，则本功能在该设备上无法生效——Magisk 与未打补丁的内核不支持 SUSFS，这取决于内核本身是否带补丁。</string>
+    <string name="app_extra_settings_count">%d 个附加设置已被应用</string>
 </resources>
