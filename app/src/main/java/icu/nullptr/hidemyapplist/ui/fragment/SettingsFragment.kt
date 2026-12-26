@@ -26,6 +26,8 @@ import icu.nullptr.hidemyapplist.common.JsonConfig
 import icu.nullptr.hidemyapplist.common.OSUtils
 import icu.nullptr.hidemyapplist.common.PropertyUtils
 import icu.nullptr.hidemyapplist.data.AppConstants
+import icu.nullptr.hidemyapplist.data.fetchLatestUpdate
+import icu.nullptr.hidemyapplist.data.isVersionNewer
 import icu.nullptr.hidemyapplist.service.ConfigManager
 import icu.nullptr.hidemyapplist.service.PrefManager
 import icu.nullptr.hidemyapplist.service.ServiceClient
@@ -49,6 +51,7 @@ import org.apkesu.app.R
 import org.apkesu.app.databinding.FragmentSettingsBinding
 import org.apkesu.app.ui.activity.MainActivity
 import org.apkesu.app.ui.fragment.AppSettingsV2FragmentArgs
+import org.apkesu.app.ui.util.showUpdateInfoDialog
 import org.apkesu.app.ui.preference.AppIconPreference
 import java.util.Locale
 
@@ -469,6 +472,35 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PreferenceFragmen
                 navigate(R.id.nav_about)
 
                 true
+            }
+
+            findPreference<Preference>("checkUpdate")?.setOnPreferenceClickListener {
+                checkUpdateManually()
+
+                true
+            }
+        }
+
+        private fun checkUpdateManually() {
+            if (PrefManager.enableInternet != Constants.ENABLE_INTERNET_ON) {
+                showToast(R.string.settings_check_update_need_internet)
+                return
+            }
+
+            showToast(R.string.settings_check_update_checking)
+
+            lifecycleScope.launch {
+                val updateInfo = fetchLatestUpdate()
+                if (!isAdded) return@launch
+
+                when {
+                    updateInfo == null ->
+                        showToast(R.string.settings_check_update_failed)
+                    isVersionNewer(updateInfo.versionName, BuildConfig.VERSION_NAME) ->
+                        showUpdateInfoDialog(requireContext(), updateInfo)
+                    else ->
+                        showToast(R.string.settings_check_update_latest)
+                }
             }
         }
 

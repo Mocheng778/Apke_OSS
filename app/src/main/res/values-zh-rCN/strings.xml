@@ -223,6 +223,12 @@
     <string name="settings_force_clean_env_toast_successful">运行环境清理完成！</string>
     <string name="settings_update">更新</string>
     <string name="settings_disable_update">禁用更新通知</string>
+    <string name="settings_check_update">检查更新</string>
+    <string name="settings_check_update_checking">正在检查更新…</string>
+    <string name="settings_check_update_latest">当前已是最新版本</string>
+    <string name="settings_check_update_failed">检查更新失败，请检查网络连接</string>
+    <string name="settings_check_update_need_internet">请先启用网络连接</string>
+    <string name="settings_check_update_download">前往下载</string>
     <string name="settings_receive_beta_update">接收测试版更新</string>
     <string name="settings_receive_beta_update_summary">注意：测试版可能不稳定</string>
     <!-- Logging -->

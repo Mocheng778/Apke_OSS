@@ -18,7 +18,9 @@ class MyApp : Application() {
     }
 
     val globalScope = CoroutineScope(Dispatchers.Default)
-    var updateDialogSkipped: Boolean = false
+
+    // 记录用户本次会话选择暂不更新的远端版本；有新版本时仍会正常提示
+    var updateDialogSkippedVersion: String? = null
 
     fun loadConfiguration() {
         if (ServiceClient.serviceVersion > 0) {

@@ -243,6 +243,12 @@
 
     <string name="settings_update">Update</string>
     <string name="settings_disable_update">Disable update notification</string>
+    <string name="settings_check_update">Check for updates</string>
+    <string name="settings_check_update_checking">Checking for updates…</string>
+    <string name="settings_check_update_latest">You are already on the latest version</string>
+    <string name="settings_check_update_failed">Failed to check for updates, please check your network connection</string>
+    <string name="settings_check_update_need_internet">Please enable Internet connection first</string>
+    <string name="settings_check_update_download">Download</string>
     <string name="settings_receive_beta_update">Receive beta update</string>
     <string name="settings_receive_beta_update_summary">Beta version may be unstable</string>
 

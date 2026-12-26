@@ -131,6 +131,11 @@
             android:key="disableUpdate"
             app:singleLineTitle="false"
             android:title="@string/settings_disable_update" />
+        <Preference
+            android:icon="@drawable/baseline_refresh_24"
+            android:key="checkUpdate"
+            app:singleLineTitle="false"
+            android:title="@string/settings_check_update" />
     </PreferenceCategory>
 
     <Preference

@@ -5,8 +5,8 @@
     <item android:state_checked="true" android:state_enabled="true">
         <layer-list>
             <item>
-                <size android:width="28dp" android:height="28dp" />
                 <shape android:shape="oval">
+                    <size android:width="28dp" android:height="28dp" />
                     <solid android:color="#FFFFFF" />
                 </shape>
             </item>
@@ -17,8 +17,8 @@
     <item android:state_checked="false" android:state_enabled="true">
         <layer-list>
             <item>
-                <size android:width="28dp" android:height="28dp" />
                 <shape android:shape="oval">
+                    <size android:width="28dp" android:height="28dp" />
                     <solid android:color="#FFFFFF" />
                 </shape>
             </item>
@@ -29,8 +29,8 @@
     <item android:state_checked="true" android:state_enabled="false">
         <layer-list>
             <item>
-                <size android:width="28dp" android:height="28dp" />
                 <shape android:shape="oval">
+                    <size android:width="28dp" android:height="28dp" />
                     <solid android:color="#EDE8F2" />
                 </shape>
             </item>
@@ -41,8 +41,8 @@
     <item android:state_checked="false" android:state_enabled="false">
         <layer-list>
             <item>
-                <size android:width="28dp" android:height="28dp" />
                 <shape android:shape="oval">
+                    <size android:width="28dp" android:height="28dp" />
                     <solid android:color="#EDE8F2" />
                 </shape>
             </item>

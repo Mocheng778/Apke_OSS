@@ -1,6 +1,6 @@
 {
-  "version": "v1.3.2",
-  "versionCode": 10302,
-  "zipUrl": "https://github.com/Mocheng778/Apke_OSS/releases/download/v1.3.2/ApkeSU-v1.3.2-release.zip",
-  "changelog": "隐藏应用列表-OSS v1.3.2：⓪ 同步上游 HMA-OSS oss-179 核心源码（含 oss-177/179 全部修复：重写 ContentProviderHook、新增 AccountManager/Dpm/PermissionManager/PmsHookPMN/SyncManager 等注入点、Android 12 及以下竞态与 ROM 崩溃修复、vold 应用数据隔离修复、日志设置重构为独立菜单、依赖升级 AGP 9.5.3 / Kotlin 2.5.0 / Gradle 9.8.0 等）。① 全界面二次元化：全部 66 个 UI 图标替换为赛璐璐二次元矢量图标（withicons Anime，MIT），保留手绘樱花/猫耳/星光图标；所有按钮（粉紫渐变+深梅紫描边+高光）、猫耳软糖开关、卡片、对话框、进度条、分隔线与底栏全部重绘为二次元风格；固定樱花/薰衣草紫主题（关闭系统动态色覆盖），深浅色模式均适配。② 内置二次元字体：正文采用猫啃网糖圆体（SIL OFL），标题采用得意黑 Smiley Sans（SIL OFL），全局生效。③ 修复 SUSFS 功能不生效：修正 config.sh 与上游 susfs4ksu 不一致的配置键、补充即时下发 sus_su / hide_sus_mnts / set_uname 等内核指令、统一内核模块加载顺序（ksud insmod → insmod expose_proc=1 → susfs_insmod）并支持手动选 KO、消除总开关并发加载冲突、按真实执行结果（SUS_APPLIED / SUS_ERR / KO_LOADED）反馈成败、收紧内核 SUSFS 支持判定避免误报。全程仅写 /data/adb/ 数据区与内核内存态，不改写任何分区。"
+  "version": "v1.3.3",
+  "versionCode": 10303,
+  "zipUrl": "https://github.com/Mocheng778/Apke_OSS/releases/download/v1.3.3/ApkeSU-v1.3.3-release.zip",
+  "changelog": "隐藏应用列表-OSS v1.3.3：① 修复点击「我的」页闪退：重写猫耳开关滑块 drawable，修正 layer-list 中非法的 <size> 子节点导致 Switch 加载失败的问题，设置页 23 个条目全部恢复正常。② 修复更新推送：修正正式版 vX.Y.Z 被误判为测试版而跳过更新检查的问题；GitHub API 请求补充 User-Agent/Accept/超时与 HTTP 状态校验，优先匹配 release 中的 APK 下载链接；跳过更新改为按远端版本记录，新版本仍会提示；设置页新增「检查更新」手动入口，可直接提示最新版本或检查失败原因。③ 模块 updateJson 指向当前 hma-oss 分支的 update.json，KernelSU/Magisk 管理器可正常收到后续版本更新推送。"
 }

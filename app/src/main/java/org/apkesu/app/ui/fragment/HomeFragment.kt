@@ -32,6 +32,7 @@ import icu.nullptr.hidemyapplist.common.Constants.MANAGER_WORK_MODE_LOADING
 import icu.nullptr.hidemyapplist.common.Constants.MANAGER_WORK_MODE_NO_HOOKS
 import icu.nullptr.hidemyapplist.common.Constants.MANAGER_WORK_MODE_UNKNOWN
 import icu.nullptr.hidemyapplist.data.fetchLatestUpdate
+import icu.nullptr.hidemyapplist.data.isVersionNewer
 import icu.nullptr.hidemyapplist.service.PrefManager
 import icu.nullptr.hidemyapplist.service.ServiceClient
 import icu.nullptr.hidemyapplist.ui.util.ThemeUtils.attrDrawable
@@ -52,6 +53,7 @@ import org.apkesu.app.BuildConfig
 import org.apkesu.app.R
 import org.apkesu.app.databinding.FragmentHomeBinding
 import org.apkesu.app.ui.util.DeviceInfo
+import org.apkesu.app.ui.util.showUpdateInfoDialog
 import kotlin.concurrent.thread
 
 /**
@@ -415,31 +417,19 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
     private fun loadUpdateDialog() {
         if (PrefManager.enableInternet != ENABLE_INTERNET_ON ||
-            hmaApp.updateDialogSkipped || PrefManager.disableUpdate || isTestBuild) {
+            PrefManager.disableUpdate || isTestBuild) {
             return
         }
 
-        fetchLatestUpdate { updateInfo ->
-            if (updateInfo.versionName != BuildConfig.VERSION_NAME) {
-                withContext(Dispatchers.Main) {
-                    MaterialAlertDialogBuilder(requireContext())
-                        .setCancelable(false)
-                        .setTitle(getString(R.string.home_new_update, updateInfo.versionName))
-                        .setMessage(updateInfo.content)
-                        .setPositiveButton("GitHub") { _, _ ->
-                            startActivity(
-                                Intent(
-                                    Intent.ACTION_VIEW,
-                                    updateInfo.downloadUrl.toUri()
-                                )
-                            )
-                        }
-                        .setNegativeButton(android.R.string.cancel, null)
-                        .setOnDismissListener {
-                            hmaApp.updateDialogSkipped = true
-                        }
-                        .show()
-                }
+        viewLifecycleOwner.lifecycleScope.launch {
+            val updateInfo = fetchLatestUpdate() ?: return@launch
+            if (!isVersionNewer(updateInfo.versionName, BuildConfig.VERSION_NAME)) return@launch
+            // 同一版本本次会话已提示过则不再打扰，新版本仍会正常提示
+            if (hmaApp.updateDialogSkippedVersion == updateInfo.versionName) return@launch
+            if (!isAdded) return@launch
+
+            showUpdateInfoDialog(requireContext(), updateInfo) {
+                hmaApp.updateDialogSkippedVersion = updateInfo.versionName
             }
         }
     }
