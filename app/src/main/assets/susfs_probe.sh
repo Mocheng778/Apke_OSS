@@ -250,15 +250,19 @@ echo "ZYGISK=$ZY"
 
 # ================================================================ G. 慢探测（后置，超时不影响 A~F）
 # KernelSU Next 原生 SUSFS 接口能力（只读探查，不做任何加载/写入）
+KSUDSUP_T=""
 if [ -n "$KSUD" ]; then
-  echo "KSUDSUP=$(T "$KSUD" susfs support 2>/dev/null | head -n1 | tr -d '\r\n')"
+  KSUDSUP_T=$(T "$KSUD" susfs support 2>/dev/null | head -n1 | tr -d '\r\n')
+  echo "KSUDSUP=$KSUDSUP_T"
   echo "KSUDFEAT=$(T "$KSUD" susfs features 2>/dev/null | tr '\r\n' ' ' | cut -c1-400)"
   echo "KSUDAUTO=$(T "$KSUD" susfs autoload status 2>/dev/null | head -n1 | tr -d '\r\n')"
 fi
 
 # SUSFS 权威探测：ksu_susfs show version 通过 supercall 判定内核是否带补丁。
 SUSBIN=""
-for B in /data/adb/ksu/bin/ksu_susfs /data/adb/ksu/susfs4ksu/ksu_susfs \
+for B in /data/adb/ksu/bin/ksu_susfs /data/adb/modules/apkesu_zygisk/susfs4ksu/ksu_susfs \
+         /data/adb/modules/apkesu_zygisk/susfs4ksu/tools/ksu_susfs_arm64 \
+         /data/adb/ksu/susfs4ksu/ksu_susfs \
          /data/adb/modules/susfs4ksu/ksu_susfs /data/adb/modules/susfs4ksu/bin/ksu_susfs \
          /data/adb/susfs4ksu/ksu_susfs /data/adb/susfs/bin/ksu_susfs \
          /data/adb/ksu/susfs/ksu_susfs /system/bin/ksu_susfs; do
@@ -291,14 +295,27 @@ fi
 [ -z "$SUSFEAT" ] && [ -n "$KSUD" ] && SUSFEAT=$(T "$KSUD" susfs features 2>/dev/null | tr '\r\n' ' ' | cut -c1-400)
 
 DMESGSUS=0
-T dmesg 2>/dev/null | grep -qi susfs && DMESGSUS=1
+T dmesg 2>/dev/null | grep -qi 'susfs:' && DMESGSUS=1
+
+# 内核 SUSFS 权威判据（v1.3.2 修复）：
+# ksu_susfs show version 在内核未打补丁时也会返回工具侧错误文案，
+# 不能仅以「输出非空」或 dmesg 出现 susfs 字样判定内核已支持，否则
+# 会显示「工作中 / 内核已打补丁」却 add_sus_path 全部失败。
+# 只有返回规范版本号（vX.Y[.Z]）或 enabled_features 含 CONFIG_KSU_SUSFS
+# 或 /proc/modules 存在 susfs_guard_lkm，才认定内核 SUSFS 真实可用。
+SUSV_OK=0
+echo "$SUSV" | grep -qE '^v[0-9]+\.[0-9]+(\.[0-9]+)?' && [ "$SUSMISMATCH" = "0" ] && SUSV_OK=1
+SUSFEAT_OK=0
+echo "$SUSFEAT" | grep -q 'CONFIG_KSU_SUSFS' && SUSFEAT_OK=1
 
 SUSKERNEL=0
-[ -n "$SUSV" ] && SUSKERNEL=1
-[ "$DMESGSUS" = "1" ] && SUSKERNEL=1
-grep -qiE 'susfs' /proc/modules 2>/dev/null && SUSKERNEL=1
-KSUDSUP_T=$(T "$KSUD" susfs support 2>/dev/null | head -n1 | tr -d '\r\n')
-echo "$KSUDSUP_T" | grep -qiE 'supported|true|yes|enabled' && SUSKERNEL=1
+[ "$SUSV_OK" = "1" ] && SUSKERNEL=1
+[ "$SUSFEAT_OK" = "1" ] && SUSKERNEL=1
+grep -qiE 'susfs_guard_lkm|ksu_susfs' /proc/modules 2>/dev/null && SUSKERNEL=1
+if echo "$KSUDSUP_T" | grep -qiE 'supported|true|yes' && \
+   ! echo "$KSUDSUP_T" | grep -qiE 'not supported|unsupported|false'; then
+  SUSKERNEL=1
+fi
 
 SUSSTATE=NONE
 if [ "$SUSKERNEL" = "1" ] && [ -n "$SUSBIN" ]; then SUSSTATE=KERNEL_OK

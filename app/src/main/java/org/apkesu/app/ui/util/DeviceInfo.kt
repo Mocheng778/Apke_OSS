@@ -90,6 +90,8 @@ object DeviceInfo {
     fun ksuSusfsBin(): String? {
         val candidates = listOf(
             "/data/adb/ksu/bin/ksu_susfs",
+            "/data/adb/modules/apkesu_zygisk/susfs4ksu/ksu_susfs",
+            "/data/adb/modules/apkesu_zygisk/susfs4ksu/tools/ksu_susfs_arm64",
             "/data/adb/ksu/susfs4ksu/ksu_susfs",
             "/data/adb/modules/susfs4ksu/ksu_susfs",
             "/data/adb/modules/susfs4ksu/bin/ksu_susfs",

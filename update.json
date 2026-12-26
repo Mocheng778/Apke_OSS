@@ -1,6 +1,6 @@
 {
-  "version": "v1.2.8",
-  "versionCode": 10208,
-  "zipUrl": "https://github.com/Mocheng778/Apke_OSS/releases/download/v1.2.8/ApkeSU-v1.2.8-release.zip",
-  "changelog": "隐藏应用列表-OSS v1.2.8：① SUSFS 功能总开关改造：原「加载并启用」按钮改为「启用 SUSFS 功能」总开关——打开即一次性加载内核模块、下发全部隐藏路径并开启开机自动挂载；关闭即停用并清除全部已生效规则（逐条 del_sus_path、关配置开关、清空路径文件、删开机脚本/标记、卸载独立 ko）。「加载内核模块」「开机自动挂载」作为从属开关与总开关联动，也支持单独操作。② 保留 v1.2.6 的全部能力：同步上游 HMA-OSS oss-177 核心源码、内置 susfs4ksu v1.5.2-R28 模块与 ksu_susfs 工具、8 个 KMI 的 SUSFS ko、SUSFS v2.3.0 工作中横幅与已隐藏路径数、路径已保存执行成功提示。全程仅写 /data/adb/ 数据区与内核内存态，不改写任何分区，不会触发格机。"
+  "version": "v1.3.2",
+  "versionCode": 10302,
+  "zipUrl": "https://github.com/Mocheng778/Apke_OSS/releases/download/v1.3.2/ApkeSU-v1.3.2-release.zip",
+  "changelog": "隐藏应用列表-OSS v1.3.2：① 二次元主题全面升级：应用启动图标、底部导航、功能入口与主要界面图标替换为手绘二次元樱花/猫耳/星光矢量图标（Anime Web Kit，MIT），配色调整为樱花粉+薰衣草紫。② 内置二次元字体：正文采用猫啃网糖圆体（SIL OFL），标题采用得意黑 Smiley Sans（SIL OFL），全局生效。③ 修复 SUSFS 功能不生效：修正 config.sh 与上游 susfs4ksu 不一致的配置键、补充即时下发 sus_su / hide_sus_mnts / set_uname 等内核指令、统一内核模块加载顺序（ksud insmod → insmod expose_proc=1 → susfs_insmod）并支持手动选 KO、消除总开关并发加载冲突、按真实执行结果（SUS_APPLIED / SUS_ERR / KO_LOADED）反馈成败、收紧内核 SUSFS 支持判定避免误报。全程仅写 /data/adb/ 数据区与内核内存态，不改写任何分区。"
 }

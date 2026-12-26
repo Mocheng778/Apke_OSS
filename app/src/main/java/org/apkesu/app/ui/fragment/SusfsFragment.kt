@@ -446,11 +446,13 @@ class SusfsFragment : Fragment(R.layout.fragment_susfs) {
             return
         }
         snack(R.string.susfs_master_turning_on)
-        // 总开关打开：加载内核模块（异步）并下发路径；applyAll 成功后会按子开关状态保存开机脚本
+        // v1.3.2 修复：先串行完成内核模块加载，再下发路径与功能开关。
+        // 原实现两个后台任务并发 insmod，容易互相抢占导致「已加载/重复加载」或路径下发早于内核就绪。
         if (binding.switchLoadModule.isChecked) {
-            loadModule(showToast = false)
+            loadModule(showToast = false) { applyAll(showMasterToast = true) }
+        } else {
+            applyAll(showMasterToast = true)
         }
-        applyAll(showMasterToast = true)
     }
 
     /** 停用整套 SUSFS：清内核规则 + 关配置开关 + 删开机脚本/标记 + 卸载内核模块。 */
@@ -487,7 +489,7 @@ class SusfsFragment : Fragment(R.layout.fragment_susfs) {
 
         // 定位 ksu_susfs 工具，逐条撤销已下发的隐藏路径
         lines += "BIN=''"
-        lines += "for b in /data/adb/ksu/bin/ksu_susfs /data/adb/modules/apkesu_zygisk/susfs4ksu/ksu_susfs /data/adb/ksu/susfs4ksu/ksu_susfs /data/adb/modules/susfs4ksu/ksu_susfs /data/adb/susfs4ksu/ksu_susfs /system/bin/ksu_susfs; do"
+        lines += "for b in /data/adb/ksu/bin/ksu_susfs /data/adb/modules/apkesu_zygisk/susfs4ksu/ksu_susfs /data/adb/modules/apkesu_zygisk/susfs4ksu/tools/ksu_susfs_arm64 /data/adb/ksu/susfs4ksu/ksu_susfs /data/adb/modules/susfs4ksu/ksu_susfs /data/adb/susfs4ksu/ksu_susfs /system/bin/ksu_susfs; do"
         lines += "  [ -x \"\$b\" ] && BIN=\"\$b\" && break"
         lines += "done"
         lines += "[ -z \"\$BIN\" ] && BIN=\$(command -v ksu_susfs 2>/dev/null)"
@@ -497,13 +499,21 @@ class SusfsFragment : Fragment(R.layout.fragment_susfs) {
         lines += "      [ -n \"\$p\" ] && \"\$BIN\" del_sus_path \"\$p\" >/dev/null 2>&1"
         lines += "    done < $SUSFS_DIR/sus_path.txt"
         lines += "  fi"
+        lines += "  \"\$BIN\" sus_su 0 >/dev/null 2>&1 || true"
+        lines += "  \"\$BIN\" hide_sus_mnts_for_all_procs 0 >/dev/null 2>&1 || true"
+        lines += "  \"\$BIN\" hide_sus_mnts_for_non_su_procs 0 >/dev/null 2>&1 || true"
         lines += "fi"
 
         // 关配置开关 + 清空路径文件（3 个兼容目录，均为 /data/adb/ 数据区）
         val dirs = listOf(SUSFS_DIR, "/data/adb/modules/susfs4ksu", "/data/adb/ksu/susfs4ksu")
+        val offCfg = listOf(
+            "susfs_log=0", "sus_su=0", "sus_su_active=0", "hide_cusrom=0",
+            "spoof_uname=0", "spoof_cmdline=0", "hide_sus_mnts_for_all_or_non_su_procs=0",
+            "hide_sus_mnts_for_non_su_procs=0",
+        ).joinToString(" ") { "'$it'" }
         for (dir in dirs) {
             lines += "mkdir -p $dir 2>/dev/null || true"
-            lines += "printf '%s\\n' 'sus_su=0' 'hide_cusrom=0' 'spoof_uname=0' 'spoof_cmdline=0' 'susfs_log=0' 'hide_sus_mnts_for_non_su_procs=0' > $dir/config.sh 2>/dev/null || true"
+            lines += "printf '%s\\n' $offCfg > $dir/config.sh 2>/dev/null || true"
             lines += ": > $dir/sus_path.txt 2>/dev/null || true"
         }
 
@@ -580,7 +590,7 @@ class SusfsFragment : Fragment(R.layout.fragment_susfs) {
             hideMnt = binding.switchHideMntNonroot.isChecked,
         )
         // 用文件式执行通道(root cat 落盘)，把脚本内容原样写入开机脚本；heredoc 分隔符确保不展开。
-        val body = buildScript(state, paths)
+        val body = buildScript(state, paths, binding.switchLoadModule.isChecked)
         val install = buildString {
             append("mkdir -p ").append(SUSFS_DIR).append(" 2>/dev/null || true\n")
             append("cat > ").append(AUTOLOAD_SCRIPT).append(" <<'APKESU_AUTOLOAD_EOF'\n")
@@ -703,7 +713,7 @@ class SusfsFragment : Fragment(R.layout.fragment_susfs) {
 
     /** 加载 SUSFS 独立内核模块（LKM）：用发行版内置 .ko 动态 insmod，不刷分区。仅解锁模式可触发。
      *  showToast=false 时用于总开关联动，避免重复弹提示。 */
-    private fun loadModule(showToast: Boolean = true) {
+    private fun loadModule(showToast: Boolean = true, onDone: (() -> Unit)? = null) {
         val preferred = selectedKo()
         binding.switchLoadModule.isEnabled = false
         thread {
@@ -738,6 +748,7 @@ class SusfsFragment : Fragment(R.layout.fragment_susfs) {
                         else -> toast(R.string.susfs_apply_failed)
                     }
                     loadDetection(refresh = true)
+                    onDone?.invoke()
                 }
             }
         }
@@ -758,20 +769,25 @@ class SusfsFragment : Fragment(R.layout.fragment_susfs) {
             susfsLog = binding.switchSusfsLog.isChecked,
             hideMnt = binding.switchHideMntNonroot.isChecked,
         )
-        val appContext = requireContext().applicationContext
+        val loadKo = binding.switchLoadModule.isChecked
 
         binding.switchMaster.isEnabled = false
         binding.applyBtn.isEnabled = false
 
         thread {
             val hasRoot = DeviceInfo.hasRoot()
-            if (hasRoot) DeviceInfo.detectRoot(appContext, force = false)
-            // 拿完整执行结果（含 stderr 诊断），仅在 root 通道彻底失败时如实告知原因。
+            // v1.3.2 修复：解析下发脚本的真实结果，不再「有 stdout 就报成功」。
             val exec = if (hasRoot) {
-                DeviceInfo.execRootDetail(buildScript(state, paths), 20L)
+                DeviceInfo.execRootDetail(buildScript(state, paths, loadKo), 25L)
             } else null
-            val out = exec?.takeIf { it.finished && it.out.isNotBlank() }?.out
+            val out = exec?.takeIf { it.finished }?.out.orEmpty()
             val total = paths.size
+            val done = out.contains("APPLY_DONE=1")
+            val applied = Regex("(?m)^SUS_APPLIED=(\\d+)$").find(out)?.groupValues?.get(1)?.toIntOrNull() ?: -1
+            val susErr = Regex("(?m)^SUS_ERR=(.*)$").find(out)?.groupValues?.get(1)?.trim().orEmpty()
+            val susOk = out.contains("SUS_OK=1")
+            val koErr = Regex("(?m)^KO_ERR=(.*)$").find(out)?.groupValues?.get(1)?.trim().orEmpty()
+            val koLoaded = Regex("(?m)^KO_LOADED=(.*)$").find(out)?.groupValues?.get(1)?.trim().orEmpty()
 
             if (isAdded) {
                 lifecycleScope.launch(Dispatchers.Main) {
@@ -779,23 +795,30 @@ class SusfsFragment : Fragment(R.layout.fragment_susfs) {
                     binding.applyBtn.isEnabled = true
                     when {
                         !hasRoot -> snack(R.string.susfs_apply_noroot)
-                        out == null -> snack(
+                        !done -> snack(
                             getString(
                                 R.string.susfs_apply_exec_failed,
                                 exec?.err?.trim()?.take(240)?.takeIf { it.isNotEmpty() }
                                     ?: getString(R.string.susfs_apply_failed),
                             )
                         )
-                        // 配置已写入 /data/adb/ + 内置 ksu_susfs 已部署 + 已调用 add_sus_path
-                        // 即时下发：统一给出正面成功提示（不再因探测差异显示"缺工具/0 条生效"）。
+                        applied < total -> {
+                            val reason = when {
+                                susErr.isNotEmpty() -> susErr.take(180)
+                                !susOk && koLoaded == "0" && koErr.isNotEmpty() -> koErr.take(180)
+                                !susOk -> getString(R.string.susfs_apply_kernel_inactive)
+                                else -> getString(R.string.susfs_apply_failed)
+                            }
+                            snack(getString(R.string.susfs_apply_partial, applied.coerceAtLeast(0), total, reason))
+                        }
                         else -> snack(
                             if (showMasterToast) getString(R.string.susfs_master_on, total)
                             else getString(R.string.susfs_apply_saved_ok, total)
                         )
                     }
                     refreshWorkBanner()
-                    // 手动下发成功后，若开机自动挂载已开启，同步刷新保存的脚本
-                    refreshAutoloadScript()
+                    // 仅在内核真实生效后才更新开机自动挂载脚本，避免把失败配置固化为开机规则
+                    if (done && applied == total) refreshAutoloadScript()
                     // 应用后刷新状态，SUSFS 支持/版本会同步更新
                     loadDetection(refresh = true)
                 }
@@ -820,9 +843,12 @@ class SusfsFragment : Fragment(R.layout.fragment_susfs) {
      * /proc/modules 模块名，也不靠配置文件即时生效）。该能力仅在解锁模式（正常 LKM / GKI，
      * 已刷入带 SUSFS 补丁内核）下可用；越狱模式无法现场刷内核，故在 UI 层隐藏本功能。
      */
-    private fun buildScript(state: SwitchState, paths: List<String>): String {
+    private fun buildScript(state: SwitchState, paths: List<String>, loadKo: Boolean): String {
         val lines = mutableListOf<String>()
         val sanitized = paths.filter { isSafePath(it) }
+        val preferred = selectedKo().takeIf {
+            it.isNotEmpty() && !it.contains('/') && it.matches(Regex("^[A-Za-z0-9._-]+$"))
+        }.orEmpty()
 
         // susfs4ksu 配置文件持久化（重启后由模块 boot 脚本读取），均为 /data/adb/ 数据区
         val dirs = listOf(
@@ -831,65 +857,102 @@ class SusfsFragment : Fragment(R.layout.fragment_susfs) {
             "/data/adb/ksu/susfs4ksu",
         )
 
+        // v1.3.2 修复核心：键名与上游 susfs4ksu v1.5.2-R28 的 config.sh 完全对齐。
+        // 原实现写入 hide_sus_mnts_for_non_su_procs（上游并不识别），且丢失 sus_su_active /
+        // kernel_version / kernel_build 等键，导致挂载隐藏与 uname 伪装开关开机后均不生效。
         val cfg = listOf(
-            "sus_su=${if (state.appHide) 2 else 0}",
+            "susfs_log=${if (state.susfsLog) 1 else 0}",
+            "sus_su=0",
+            "sus_su_active=0",
             "hide_cusrom=${if (state.appHide) 1 else 0}",
+            "hide_vendor_sepolicy=0",
+            "hide_compat_matrix=0",
+            "hide_gapps=0",
+            "hide_revanced=0",
             "spoof_uname=${if (state.kernelSpoof) 1 else 0}",
             "spoof_cmdline=${if (state.kernelSpoof) 1 else 0}",
-            "susfs_log=${if (state.susfsLog) 1 else 0}",
-            "hide_sus_mnts_for_non_su_procs=${if (state.hideMnt) 1 else 0}",
+            "hide_loops=0",
+            "force_hide_lsposed=0",
+            "hide_sus_mnts_for_all_or_non_su_procs=${if (state.hideMnt) 1 else 0}",
+            "umount_for_zygote_iso_service=0",
+            "auto_try_umount=0",
+            "skip_legit_mounts=0",
+            "avc_log_spoofing=0",
+            "emulate_vold_app_data=0",
+            "disable_webui_bin_update=1",
         )
         val cfgArgs = cfg.joinToString(" ") { "'$it'" }
         val pathArgs = if (sanitized.isEmpty()) "" else sanitized.joinToString(" ") { "'$it'" }
+        val dirsArg = dirs.joinToString(" ")
 
         lines += "# partition guard: every write target is under /data/adb/ only; no block/partition writes"
-        for (dir in dirs) {
-            lines += "mkdir -p $dir 2>/dev/null || true"
-            lines += "printf '%s\\n' $cfgArgs > $dir/config.sh 2>/dev/null || true"
-            lines += if (sanitized.isEmpty()) {
-                ": > $dir/sus_path.txt 2>/dev/null || true"
-            } else {
-                "printf '%s\\n' $pathArgs > $dir/sus_path.txt 2>/dev/null || true"
-            }
-            lines += "chmod 644 $dir/config.sh $dir/sus_path.txt 2>/dev/null || true"
-        }
-
-        // 先加载 SUSFS 独立内核模块（LKM）：优先用发行版内置、按内核 KMI 精确匹配的 .ko，
-        // 不刷分区、不动 GKI SUSFS 配置与 KernelSU KO（仅解锁模式可触发）。
-        // 内置 .ko 位于模块 ZIP 的 susfs_ko/，刷入后为 /data/adb/modules/apkesu_zygisk/susfs_ko/。
-        lines += "KODIR=\"\""
-        lines += "for D in /data/adb/modules/apkesu_zygisk/susfs_ko /data/adb/modules_update/apkesu_zygisk/susfs_ko /data/adb/ksu/susfs_ko /data/adb/susfs_ko; do"
-        lines += "  [ -d \"\$D\" ] && KODIR=\"\$D\" && break"
-        lines += "done"
-        lines += "[ -z \"\$KODIR\" ] && KODIR=\$(find /data/adb -maxdepth 5 -type d -name susfs_ko 2>/dev/null | head -n1)"
-        lines += "KREL=\$(cat /proc/sys/kernel/osrelease 2>/dev/null)"
-        lines += "[ -z \"\$KREL\" ] && KREL=\$(uname -r 2>/dev/null)"
-        lines += "KAND=\$(echo \"\$KREL\" | grep -oE 'android[0-9]+' | head -n1)"
-        lines += "KVER=\$(echo \"\$KREL\" | grep -oE '^[0-9]+\\.[0-9]+' | head -n1)"
-        lines += "KMI=\"\""
-        lines += "[ -n \"\$KAND\" ] && [ -n \"\$KVER\" ] && KMI=\"\${KAND}-\${KVER}\""
-        lines += "KO=\"\""
-        lines += "[ -n \"\$KMI\" ] && [ -n \"\$KODIR\" ] && [ -f \"\$KODIR/susfs_guard_lkm-\${KMI}.ko\" ] && KO=\"\$KODIR/susfs_guard_lkm-\${KMI}.ko\""
-        lines += "[ -z \"\$KO\" ] && [ -n \"\$KODIR\" ] && KO=\$(ls -1 \"\$KODIR\"/*.ko 2>/dev/null | head -n1)"
-        lines += "[ -z \"\$KO\" ] && for D in /data/adb/modules/susfs4ksu /data/adb/ksu/susfs4ksu /data/adb/susfs4ksu; do KO=\$(find \"\$D\" -maxdepth 1 -name '*.ko' 2>/dev/null | head -n1); [ -n \"\$KO\" ] && break; done"
-        lines += "if [ -n \"\$KO\" ]; then"
-        lines += "  if ! grep -q 'susfs_guard_lkm' /proc/modules 2>/dev/null; then"
-        lines += "    insmod \"\$KO\" expose_proc=1 2>/dev/null && echo KO_LOADED=1 || echo KO_LOADED=0"
-        lines += "  else"
-        lines += "    echo KO_LOADED=1"
+        lines += "for D in $dirsArg; do"
+        lines += "  mkdir -p \"\$D\" 2>/dev/null || true"
+        lines += "  KVER_VAL='default'; KBUILD_VAL='default'"
+        lines += "  if [ -f \"\$D/config.sh\" ]; then"
+        lines += "    V=\$(grep -m1 '^kernel_version=' \"\$D/config.sh\" 2>/dev/null | cut -d= -f2-)"
+        lines += "    [ -n \"\$V\" ] && KVER_VAL=\"\$V\""
+        lines += "    V=\$(grep -m1 '^kernel_build=' \"\$D/config.sh\" 2>/dev/null | cut -d= -f2-)"
+        lines += "    [ -n \"\$V\" ] && KBUILD_VAL=\"\$V\""
         lines += "  fi"
-        lines += "  echo KO_PATH=\"\$KO\""
-        lines += "  echo KO_KMI=\"\$KMI\""
-        lines += "else"
-        lines += "  echo KO_LOADED=NA"
-        lines += "fi"
+        lines += "  printf '%s\\n' $cfgArgs \"kernel_version=\$KVER_VAL\" \"kernel_build=\$KBUILD_VAL\" > \"\$D/config.sh\" 2>/dev/null || true"
+        lines += "  printf '%s\\n' $pathArgs > \"\$D/sus_path.txt\" 2>/dev/null || true"
+        lines += "  chmod 644 \"\$D/config.sh\" \"\$D/sus_path.txt\" 2>/dev/null || true"
+        lines += "done"
 
-        // 即时下发：定位 ksu_susfs（多路径 + PATH 兜底），逐条 add_sus_path，统计真实成功数。
-        // 首条不下发时捕获 stderr，用于如实报告「版本不匹配」等真实失败原因（而非笼统「未带补丁」）。
+        // 先加载 SUSFS 独立内核模块（LKM）：与 DeviceInfo.loadSusfsModule 保持同一加载顺序，
+        // 尊重用户手动选择的 .ko；ksud insmod → insmod expose_proc=1 → susfs_insmod。
+        // 内置 .ko 位于模块 ZIP 的 susfs_ko/，刷入后为 /data/adb/modules/apkesu_zygisk/susfs_ko/。
+        lines += "KO_LOADED=NA"
+        lines += "KO_ERR=\"\""
+        lines += "KO=\"\""
+        lines += "KMI=\"\""
+        if (loadKo) {
+            lines += "KODIR=\"\""
+            lines += "for D in /data/adb/modules/apkesu_zygisk/susfs_ko /data/adb/modules_update/apkesu_zygisk/susfs_ko /data/adb/ksu/susfs_ko /data/adb/susfs_ko; do"
+            lines += "  [ -d \"\$D\" ] && KODIR=\"\$D\" && break"
+            lines += "done"
+            lines += "[ -z \"\$KODIR\" ] && KODIR=\$(find /data/adb -maxdepth 5 -type d -name susfs_ko 2>/dev/null | head -n1)"
+            lines += "KREL=\$(cat /proc/sys/kernel/osrelease 2>/dev/null)"
+            lines += "[ -z \"\$KREL\" ] && KREL=\$(uname -r 2>/dev/null)"
+            lines += "KAND=\$(echo \"\$KREL\" | grep -oE 'android[0-9]+' | head -n1)"
+            lines += "KVER=\$(echo \"\$KREL\" | grep -oE '^[0-9]+\\.[0-9]+' | head -n1)"
+            lines += "[ -n \"\$KAND\" ] && [ -n \"\$KVER\" ] && KMI=\"\${KAND}-\${KVER}\""
+            lines += "if [ -n '$preferred' ] && [ -n \"\$KODIR\" ] && [ -f \"\$KODIR/$preferred\" ]; then"
+            lines += "  KO=\"\$KODIR/$preferred\""
+            lines += "elif [ -n \"\$KMI\" ] && [ -n \"\$KODIR\" ] && [ -f \"\$KODIR/susfs_guard_lkm-\${KMI}.ko\" ]; then"
+            lines += "  KO=\"\$KODIR/susfs_guard_lkm-\${KMI}.ko\""
+            lines += "fi"
+            lines += "[ -z \"\$KO\" ] && [ -n \"\$KODIR\" ] && KO=\$(ls -1 \"\$KODIR\"/*.ko 2>/dev/null | head -n1)"
+            lines += "[ -z \"\$KO\" ] && for D in /data/adb/modules/susfs4ksu /data/adb/ksu/susfs4ksu /data/adb/susfs4ksu; do KO=\$(find \"\$D\" -maxdepth 1 -name '*.ko' 2>/dev/null | head -n1); [ -n \"\$KO\" ] && break; done"
+            lines += "if grep -q 'susfs_guard_lkm' /proc/modules 2>/dev/null; then"
+            lines += "  KO_LOADED=1"
+            lines += "elif [ -n \"\$KO\" ]; then"
+            lines += "  KSUD=\"\""
+            lines += "  for K in /data/adb/ksud /data/adb/ksu/bin/ksud /data/adb/ap/bin/apd; do [ -x \"\$K\" ] && KSUD=\"\$K\" && break; done"
+            lines += "  [ -z \"\$KSUD\" ] && KSUD=\$(command -v ksud 2>/dev/null)"
+            lines += "  ERR=\$(mktemp)"
+            lines += "  if [ -n \"\$KSUD\" ] && \"\$KSUD\" insmod \"\$KO\" 2>\"\$ERR\"; then"
+            lines += "    KO_LOADED=1"
+            lines += "  elif insmod \"\$KO\" expose_proc=1 2>>\"\$ERR\"; then"
+            lines += "    KO_LOADED=1"
+            lines += "  elif [ -n \"\$KODIR\" ] && [ -f \"\$KODIR/susfs_insmod\" ] && chmod 755 \"\$KODIR/susfs_insmod\" 2>/dev/null && \"\$KODIR/susfs_insmod\" \"\$KO\" 2>>\"\$ERR\"; then"
+            lines += "    KO_LOADED=1"
+            lines += "  fi"
+            lines += "  if [ \"\$KO_LOADED\" != \"1\" ] && grep -q 'susfs_guard_lkm' /proc/modules 2>/dev/null; then KO_LOADED=1; fi"
+            lines += "  [ \"\$KO_LOADED\" != \"1\" ] && KO_ERR=\$(head -c 300 \"\$ERR\" | tr '\\n' ' ')"
+            lines += "  rm -f \"\$ERR\""
+            lines += "fi"
+        }
+        lines += "echo KO_LOADED=\$KO_LOADED"
+        lines += "echo KO_ERR=\"\$KO_ERR\""
+        lines += "echo KO_PATH=\"\$KO\""
+        lines += "echo KO_KMI=\"\$KMI\""
+
         // 部署发行版内置的 ksu_susfs 工具（内置 susfs4ksu 模块 v1.5.2-R28 提供）。
         // 只写 /data/adb/ 数据区并 chmod，不触碰任何分区；仅当系统尚无该工具时安装。
         lines += "SBIN=''"
-        lines += "for s in /data/adb/modules/apkesu_zygisk/susfs4ksu/ksu_susfs /data/adb/modules_update/apkesu_zygisk/susfs4ksu/ksu_susfs /data/adb/apkesu_zygisk/susfs4ksu/ksu_susfs; do"
+        lines += "for s in /data/adb/modules/apkesu_zygisk/susfs4ksu/ksu_susfs /data/adb/modules/apkesu_zygisk/susfs4ksu/tools/ksu_susfs_arm64 /data/adb/modules_update/apkesu_zygisk/susfs4ksu/ksu_susfs /data/adb/apkesu_zygisk/susfs4ksu/ksu_susfs; do"
         lines += "  [ -f \"\$s\" ] && SBIN=\"\$s\" && break"
         lines += "done"
         lines += "if [ -n \"\$SBIN\" ]; then"
@@ -902,11 +965,44 @@ class SusfsFragment : Fragment(R.layout.fragment_susfs) {
         lines += "  echo SUS_BUNDLED=0"
         lines += "fi"
         lines += "BIN=''"
-        lines += "for b in /data/adb/ksu/bin/ksu_susfs /data/adb/modules/apkesu_zygisk/susfs4ksu/ksu_susfs /data/adb/ksu/susfs4ksu/ksu_susfs /data/adb/modules/susfs4ksu/ksu_susfs /data/adb/modules/susfs4ksu/bin/ksu_susfs /data/adb/susfs4ksu/ksu_susfs /data/adb/susfs/bin/ksu_susfs /data/adb/ksu/susfs/ksu_susfs /system/bin/ksu_susfs; do"
+        lines += "for b in /data/adb/ksu/bin/ksu_susfs /data/adb/modules/apkesu_zygisk/susfs4ksu/ksu_susfs /data/adb/modules/apkesu_zygisk/susfs4ksu/tools/ksu_susfs_arm64 /data/adb/ksu/susfs4ksu/ksu_susfs /data/adb/modules/susfs4ksu/ksu_susfs /data/adb/modules/susfs4ksu/bin/ksu_susfs /data/adb/susfs4ksu/ksu_susfs /data/adb/susfs/bin/ksu_susfs /data/adb/ksu/susfs/ksu_susfs /system/bin/ksu_susfs; do"
         lines += "  [ -x \"\$b\" ] && BIN=\"\$b\" && break"
         lines += "done"
         lines += "[ -z \"\$BIN\" ] && BIN=\$(command -v ksu_susfs 2>/dev/null)"
         lines += "[ -z \"\$BIN\" ] && BIN=\$(find /data/adb -maxdepth 6 -name ksu_susfs -type f -executable 2>/dev/null | head -n1)"
+
+        // v1.3.2 修复：先通过 show version 校验内核 SUSFS 真实就绪，再把各功能开关
+        // 即时下发到内核（此前仅写 config.sh，点开关当场没有任何内核效果）。
+        lines += "SUS_OK=0"
+        lines += "SUS_VER=\"\""
+        lines += "if [ -n \"\$BIN\" ]; then"
+        lines += "  SUS_VER=\$(\"\$BIN\" show version 2>/dev/null | head -n1 | tr -d '\\r\\n')"
+        lines += "  case \"\$SUS_VER\" in v[0-9]*) SUS_OK=1 ;; esac"
+        lines += "fi"
+        lines += "echo SUS_OK=\$SUS_OK"
+        lines += "echo SUS_VER=\"\$SUS_VER\""
+        lines += "if [ \"\$SUS_OK\" = \"1\" ]; then"
+        lines += "  SUS_SU_MODE=0"
+        if (state.appHide) {
+            lines += "  \"\$BIN\" sus_su 2 >/dev/null 2>&1 && SUS_SU_MODE=2 || \"\$BIN\" sus_su 0 >/dev/null 2>&1 || true"
+        } else {
+            lines += "  \"\$BIN\" sus_su 0 >/dev/null 2>&1 || true"
+        }
+        lines += "  for D in $dirsArg; do"
+        lines += "    [ -f \"\$D/config.sh\" ] && sed -i \"s/^sus_su=.*/sus_su=\$SUS_SU_MODE/; s/^sus_su_active=.*/sus_su_active=\$SUS_SU_MODE/\" \"\$D/config.sh\" 2>/dev/null || true"
+        lines += "  done"
+        val hideMntVal = if (state.hideMnt) 1 else 0
+        lines += "  \"\$BIN\" hide_sus_mnts_for_all_procs $hideMntVal >/dev/null 2>&1 || \"\$BIN\" hide_sus_mnts_for_non_su_procs $hideMntVal >/dev/null 2>&1 || true"
+        if (state.kernelSpoof) {
+            lines += "  \"\$BIN\" set_uname default default >/dev/null 2>&1 || true"
+            lines += "  \"\$BIN\" set_cmdline_or_bootconfig >/dev/null 2>&1 || true"
+        }
+        if (state.susfsLog) {
+            lines += "  \"\$BIN\" enable_log 1 >/dev/null 2>&1 || true"
+        }
+        lines += "fi"
+
+        // 逐条 add_sus_path，统计真实成功数；首条失败时捕获 stderr 用于如实诊断。
         lines += "APPLIED=0"
         lines += "SUS_ERR=\"\""
         lines += "if [ -n \"\$BIN\" ]; then"
@@ -926,6 +1022,7 @@ class SusfsFragment : Fragment(R.layout.fragment_susfs) {
         lines += "fi"
         lines += "echo SUS_ERR=\"\$SUS_ERR\""
         lines += "echo SUS_APPLIED=\$APPLIED"
+        lines += "echo APPLY_DONE=1"
 
         lines += "true"
         return lines.joinToString("\n")

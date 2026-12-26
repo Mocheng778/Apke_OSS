@@ -74,8 +74,8 @@ val gitCommitCountAfterOss = gitCommitCount - 432
 val minSdkVer by extra(29)
 val targetSdkVer by extra(37)
 
-val appVerCode by extra(10208)
-val appVerName by extra("v1.2.8")
+val appVerCode by extra(10302)
+val appVerName by extra("v1.3.2")
 
 /*
  * configVerCode, serviceVerCode and minBackupVerCode is used by other build.gradle.kts files

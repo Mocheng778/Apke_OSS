@@ -58,7 +58,7 @@ if [ -f "$AUTOLOAD_FLAG" ] && [ -f "$AUTOLOAD_SCRIPT" ] && [ ! -f "$DISABLE" ]; 
         try=1
         while [ "$try" -le 10 ]; do
             BIN=''
-            for b in /data/adb/ksu/bin/ksu_susfs /data/adb/modules/susfs4ksu/ksu_susfs /data/adb/susfs4ksu/ksu_susfs; do
+            for b in /data/adb/ksu/bin/ksu_susfs /data/adb/modules/apkesu_zygisk/susfs4ksu/ksu_susfs /data/adb/modules/apkesu_zygisk/susfs4ksu/tools/ksu_susfs_arm64 /data/adb/modules/susfs4ksu/ksu_susfs /data/adb/susfs4ksu/ksu_susfs; do
                 [ -x "$b" ] && BIN="$b" && break
             done
             [ -n "$BIN" ] && break

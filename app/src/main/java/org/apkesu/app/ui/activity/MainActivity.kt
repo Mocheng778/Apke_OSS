@@ -82,7 +82,8 @@ class MainActivity : AppCompatActivity() {
         // 选中用较深的玫粉保证浅色底栏上的可读性，未选中用略浅的粉红。
         val colors = intArrayOf(0xFFD81B60.toInt(), 0xFFEC6A9C.toInt())
         binding.bottomNav.itemTextColor = ColorStateList(states, colors)
-        binding.bottomNav.itemIconTintList = ColorStateList(states, colors)
+        // 二次元彩色手绘图标保留原始樱花/猫耳/星光配色，不做单色着色
+        binding.bottomNav.itemIconTintList = null
     }
 
     override fun onApplyThemeResource(theme: Resources.Theme, resid: Int, first: Boolean) {

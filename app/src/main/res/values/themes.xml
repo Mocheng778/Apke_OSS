@@ -8,6 +8,15 @@
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
 
+        <!-- 二次元字体：正文猫啃网糖圆体，标题得意黑 -->
+        <item name="android:fontFamily">@font/anime_body</item>
+        <item name="fontFamily">@font/anime_body</item>
+        <item name="textAppearanceHeadlineLarge">@style/TextAppearance.App.AnimeTitle.HeadlineLarge</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.App.AnimeTitle.HeadlineMedium</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.App.AnimeTitle.HeadlineSmall</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.App.AnimeTitle.Large</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.App.AnimeTitle.Medium</item>
+
         <!-- Preference title -->
         <item name="android:textAppearanceListItem">?textAppearanceSubtitle1</item>
 
@@ -23,11 +32,45 @@
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
 
+        <!-- 二次元字体：正文猫啃网糖圆体，标题得意黑 -->
+        <item name="android:fontFamily">@font/anime_body</item>
+        <item name="fontFamily">@font/anime_body</item>
+        <item name="textAppearanceHeadlineLarge">@style/TextAppearance.App.AnimeTitle.HeadlineLarge</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.App.AnimeTitle.HeadlineMedium</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.App.AnimeTitle.HeadlineSmall</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.App.AnimeTitle.Large</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.App.AnimeTitle.Medium</item>
+
         <!-- Preference title -->
         <item name="android:textAppearanceListItem">?textAppearanceSubtitle1</item>
 
         <item name="alertDialogTheme">@style/AppTheme.AlertDialog</item>
         <item name="dialogCornerRadius">24dp</item>
+    </style>
+
+    <style name="TextAppearance.App.AnimeTitle.HeadlineLarge" parent="TextAppearance.Material3.HeadlineLarge">
+        <item name="fontFamily">@font/anime_title</item>
+        <item name="android:fontFamily">@font/anime_title</item>
+    </style>
+
+    <style name="TextAppearance.App.AnimeTitle.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="fontFamily">@font/anime_title</item>
+        <item name="android:fontFamily">@font/anime_title</item>
+    </style>
+
+    <style name="TextAppearance.App.AnimeTitle.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="fontFamily">@font/anime_title</item>
+        <item name="android:fontFamily">@font/anime_title</item>
+    </style>
+
+    <style name="TextAppearance.App.AnimeTitle.Large" parent="TextAppearance.Material3.TitleLarge">
+        <item name="fontFamily">@font/anime_title</item>
+        <item name="android:fontFamily">@font/anime_title</item>
+    </style>
+
+    <style name="TextAppearance.App.AnimeTitle.Medium" parent="TextAppearance.Material3.TitleMedium">
+        <item name="fontFamily">@font/anime_title</item>
+        <item name="android:fontFamily">@font/anime_title</item>
     </style>
 
     <style name="Theme" parent="Base.AppTheme" />

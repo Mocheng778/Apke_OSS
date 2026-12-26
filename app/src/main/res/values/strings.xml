@@ -455,6 +455,8 @@
     <string name="susfs_apply_success">配置已写入 /data/adb/，重启后生效</string>
     <string name="susfs_apply_failed">执行失败，请重试或查看探测诊断</string>
     <string name="susfs_apply_exec_failed">下发失败：%1$s</string>
+    <string name="susfs_apply_kernel_inactive">内核未检测到 SUSFS 支持，请先加载匹配的内核模块或刷入带 SUSFS 补丁的内核</string>
+    <string name="susfs_apply_partial">仅 %1$d/%2$d 条路径生效：%3$s</string>
     <string name="susfs_apply_noroot">未检测到 Root，无法写入</string>
     <string name="susfs_select_first">请先选择或添加需要隐藏的路径</string>
     <string name="susfs_loaded">已即时下发，%1$d 条路径已在内核生效（重启后由 susfs4ksu 模块自动恢复）</string>
